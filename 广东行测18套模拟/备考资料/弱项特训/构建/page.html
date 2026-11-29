@@ -497,7 +497,10 @@ function genRow(g) {
     h("button", { class: "btn primary small", disabled: wait, onclick: () => { const n = S.prog.settings.batch; const ids = g.k === "mix" ? newIds("rec", Math.ceil(n / 2)).concat(newIds("tab", Math.floor(n / 2))).sort(() => Math.random() - 0.5) : newIds(g.k, n); startRun(ids, g.title); } }, "开始"));
 }
 const GEN_ROWS = {
-  "图推": [{ k: "pts", title: "数交点速练（自编）", desc: "每题一幅线条图，数交点；答完图上标出全部交点" }, { k: "ptscl", title: "曲直交点速练（自编）", desc: "只数直线与圆的交点" }, { k: "grid", title: "灰格分区计数（自编）", desc: "两组方格图，按行、按列、按整体数灰格找规律" }],
+  "图推": [{ k: "ptsT", title: "数交点①认点：只数T形点（自编）", desc: "一条线的线头落在另一条线的中间" }, { k: "ptsX", title: "数交点②认点：只数十字交叉点（自编）", desc: "两条线互相穿过" },
+    { k: "pts", title: "数交点③全部交点（自编）", desc: "拐角、T形、十字都算；答完按种类上色，对着数一遍" }, { k: "ptsFr", title: "数交点④分区域：只数外框上的交点（自编）", desc: "外框的拐角，加上别的线碰到、穿过外框的点" },
+    { k: "ptsIn", title: "数交点⑤分区域：只数框内的交点（自编）", desc: "外框上的点都不算" }, { k: "ptscl", title: "数交点⑥曲直交点（自编）", desc: "只数直线与圆的交点" },
+    { k: "grid", title: "灰格分区计数（自编）", desc: "两组方格图，按行、按列、按整体数灰格找规律" }],
   "数推": [{ k: "rec", title: "三项速练·递推（自编）", desc: "每一项由前两项（或前三项）算出" }, { k: "tab", title: "三项速练·数表（自编）", desc: "每行三个数，找行内运算" }, { k: "mix", title: "三项速练·混合（自编）", desc: "递推、数表各一半，打乱" }, { k: "frac", title: "分数速练（自编）", desc: "分数数列：反约分、分子分母分开看、首尾相连、作商" }],
   "资料": [],
 };
@@ -597,7 +600,7 @@ function exitRun() { S.run = null; route(); }
 function optList(q) { if (Array.isArray(q.opts)) return q.opts.map((t, i) => [LET[i], t]); if (q.opts) return LET.filter((L) => q.opts[L] !== undefined).map((L) => [L, q.opts[L]]); return LET.map((L) => [L, ""]); }
 function figureEl(q, showAns) {
   let inner;
-  if (q.k === "pts" || q.k === "ptscl") inner = h("div", { class: "genfig", html: svgPts(q.fig, showAns) });
+  if (q.k && q.k.startsWith("pts")) inner = h("div", { class: "genfig", html: svgPts(q.fig, showAns) });
   else if (q.fig && typeof q.fig === "string") inner = h("img", { src: q.fig, alt: "题图", draggable: "false" });
   else return null;
   const wrap = h("div", { class: "figwrap" }, inner);
@@ -674,7 +677,7 @@ function choose(q, L) {
     b.disabled = true; const v = b.dataset.v;
     if (v === q.answer) b.classList.add("right"); else if (v === L) b.classList.add("wrong");
   }
-  if (q.k === "pts" || q.k === "ptscl") { const old = $("#qcard .figbox"); const marks = old ? old.querySelectorAll(".dot").length : 0; if (old) old.replaceWith(figureEl(q, true)); const mt = $("#qcard .marktools"); if (mt) mt.replaceChildren(h("span", { text: (marks ? `你在图上点了${marks}个；` : "") + "红点是全部" + (q.k === "ptscl" ? "曲直交点" : "交点") + "。" })); }
+  if (q.k && q.k.startsWith("pts")) { const old = $("#qcard .figbox"); const marks = old ? old.querySelectorAll(".dot").length : 0; if (old) old.replaceWith(figureEl(q, true)); const mt = $("#qcard .marktools"); if (mt) mt.replaceChildren(h("span", { text: (marks ? `你在图上点了${marks}个；` : "") + `大点是这次要数的${q.tag}，小圆圈是不数的交点。颜色：红＝十字交叉点，蓝＝T形点，绿＝拐角，紫＝几条线交于一点` + (q.k === "ptscl" ? "，橙＝曲直交点" : "") + "。" })); }
   const ans = optList(q).find(([x]) => x === q.answer);
   const ansText = q.k === "grid" || q.optsInFig || !ans[1] ? q.answer : `${q.answer}（${ans[1]}）`;
   const e = q.exp || {};

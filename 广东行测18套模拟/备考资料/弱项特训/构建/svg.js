@@ -4,7 +4,14 @@ function svgPts(fig, showPts) {
   let out = `<svg viewBox="0 0 100 100" class="genfig" role="img" aria-label="线条图">`;
   for (const s of fig.segs) out += `<line x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round"/>`;
   if (fig.circle) out += `<circle cx="${fig.circle.x}" cy="${fig.circle.y}" r="${fig.circle.r}" fill="none" stroke="currentColor" stroke-width="${sw}"/>`;
-  if (showPts) { const list = fig.mode === "cl" ? fig.cpts : fig.pts; for (const p of list) out += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.4" fill="#d23c2a"/>`; }
+  if (showPts) {
+    const COL = { 交叉: "#d23c2a", T形: "#1f5fbf", 拐角: "#2e8b3d", 多线: "#8a3fb0", 曲直: "#e07b00" };
+    const list = fig.mode === "cl" ? (fig.cpts || fig.pts) : fig.pts;
+    for (const p of list) {
+      const c = COL[p.kind] || "#d23c2a", hit = p.t === undefined ? true : !!p.t;
+      out += hit ? `<circle cx="${(+p.x).toFixed(1)}" cy="${(+p.y).toFixed(1)}" r="2.6" fill="${c}"/>` : `<circle cx="${(+p.x).toFixed(1)}" cy="${(+p.y).toFixed(1)}" r="1.9" fill="#fff" stroke="${c}" stroke-width="0.9"/>`;
+    }
+  }
   return out + `</svg>`;
 }
 function svgGrid(g, cell) {

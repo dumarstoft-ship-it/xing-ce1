@@ -305,24 +305,39 @@ function analyze(segs, circle) {   // 返回 {ok, pts:[{x,y,kind}], cpts, why}
   }
   return { ok: true, pts, cpts };
 }
-function genPts(seed, mode) {     // mode: "all" 数全部交点；"cl" 只数曲直交点
-  const R = rng(seed);
+// 数交点的几种练法：all 全部交点；cl 只数曲直交点；T 只数T形点；X 只数十字交叉点；in 只数框内的交点；fr 只数外框上的交点
+const PTS_MODE = {
+  all: { k: "pts", tag: "全部交点", stem: "图中一共有几个交点？（十字交叉、T形相接、拐角都算；几条线交于一点只算一个）" },
+  cl: { k: "ptscl", tag: "曲直交点", stem: "图中直线与圆一共有几个交点（只数曲直交点）？" },
+  T: { k: "ptsT", tag: "T形点", stem: "图中有几个T形点？（一条线的线头落在另一条线的中间；十字交叉、拐角都不算）" },
+  X: { k: "ptsX", tag: "十字交叉点", stem: "图中有几个十字交叉点？（两条线互相穿过；T形点、拐角都不算）" },
+  in: { k: "ptsIn", tag: "框内交点", stem: "外框里面（不含外框上）有几个交点？" },
+  fr: { k: "ptsFr", tag: "框上交点", stem: "外框上有几个交点？（外框的拐角，以及别的线碰到、穿过外框的点）" },
+};
+const KIND_COLOR = { 交叉: "#d23c2a", T形: "#1f5fbf", 拐角: "#2e8b3d", 多线: "#8a3fb0", 曲直: "#e07b00" };
+const KIND_NAME = { 交叉: "十字交叉点", T形: "T形点", 拐角: "拐角", 多线: "几条线交于一点" };
+function genPts(seed, mode) {
+  const M = PTS_MODE[mode], R = rng(seed);
   for (let tries = 0; tries < 2000; tries++) {
     const segs = [];
-    const shape = R.pick(["rect", "rect", "tri", "trap", "none"]);
+    const shape = mode === "in" || mode === "fr" ? R.pick(["rect", "rect", "tri", "trap"]) : R.pick(["rect", "rect", "tri", "trap", "none"]);
     const P = (x, y) => [Math.round(x), Math.round(y)];
     let poly = null;
     if (shape === "rect") { const x0 = R.int(10, 30), y0 = R.int(12, 30), x1 = R.int(70, 90), y1 = R.int(70, 88); poly = [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)]; }
     else if (shape === "tri") { poly = [P(R.int(35, 65), R.int(8, 18)), P(R.int(78, 92), R.int(80, 90)), P(R.int(8, 22), R.int(80, 90))]; }
     else if (shape === "trap") { const t = R.int(25, 40); poly = [P(t, R.int(12, 22)), P(100 - t + R.int(-8, 8), R.int(12, 22)), P(R.int(82, 92), R.int(80, 90)), P(R.int(8, 18), R.int(80, 90))]; }
     if (poly) for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; segs.push([a[0], a[1], b[0], b[1]]); }
-    const m = poly ? R.int(2, 4) : R.int(4, 6);
+    const nFrame = segs.length;
+    const busy = mode === "X" || mode === "in";        // 数十字交叉点、框内交点：线多一些、自由线头多一些，交叉才多
+    const m = poly ? (busy ? R.int(3, 5) : R.int(2, 4)) : (busy ? R.int(5, 7) : R.int(4, 6));
+    const pT = busy ? 0.3 : 0.5, pC = busy ? 0.34 : 0.62;
+    const lo0 = poly ? Math.min(...poly.map((q) => Math.min(q[0], q[1]))) : 8, hi0 = poly ? Math.max(...poly.map((q) => Math.max(q[0], q[1]))) : 92;
     for (let s = 0; s < m; s++) {
       const end = () => {          // 端点：落在已有线上（T形）、取已有顶点（拐角）、或自由
         const r = R();
-        if (segs.length && r < 0.5) { const sg = R.pick(segs), t = 0.2 + R() * 0.6; return [sg[0] + t * (sg[2] - sg[0]), sg[1] + t * (sg[3] - sg[1])]; }
-        if (segs.length && r < 0.62) { const sg = R.pick(segs); return R() < 0.5 ? [sg[0], sg[1]] : [sg[2], sg[3]]; }
-        return [R.int(8, 92), R.int(8, 92)];
+        if (segs.length && r < pT) { const sg = R.pick(segs), t = 0.2 + R() * 0.6; return [sg[0] + t * (sg[2] - sg[0]), sg[1] + t * (sg[3] - sg[1])]; }
+        if (segs.length && r < pC) { const sg = R.pick(segs); return R() < 0.5 ? [sg[0], sg[1]] : [sg[2], sg[3]]; }
+        return busy && poly && mode === "in" ? [R.int(lo0 + 4, hi0 - 4), R.int(lo0 + 4, hi0 - 4)] : [R.int(8, 92), R.int(8, 92)];
       };
       const a = end(), b = end();
       if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 22) { s--; if (segs.length > 40) break; continue; }
@@ -332,17 +347,52 @@ function genPts(seed, mode) {     // mode: "all" 数全部交点；"cl" 只数�
     if (mode === "cl") circle = { x: R.int(30, 70), y: R.int(30, 70), r: R.int(16, 30) };
     const res = analyze(segs, circle);
     if (!res.ok) continue;
-    const n = mode === "cl" ? res.cpts.length : res.pts.length;
+    const onFrame = (p) => poly && segs.slice(0, nFrame).some((sg) => distPtSeg(p.x, p.y, sg) < 0.6);
+    if ((mode === "T" || mode === "X") && res.pts.some((p) => p.kind === "多线")) continue;     // 认点练习不要几条线交于一点的情况
+    const pick = { all: () => res.pts, cl: () => res.cpts, T: () => res.pts.filter((p) => p.kind === "T形"), X: () => res.pts.filter((p) => p.kind === "交叉"),
+      in: () => res.pts.filter((p) => !onFrame(p)), fr: () => res.pts.filter((p) => onFrame(p)) }[mode];
+    const target = pick();
+    const n = target.length;
     if (mode === "all" && (n < 4 || n > 12)) continue;
     if (mode === "cl" && (n < 2 || n > 8)) continue;
+    if (mode === "T" && (n < 1 || n > 7 || res.pts.length - n < 2)) continue;
+    if (mode === "X" && (n < 2 || n > 7 || res.pts.length - n < 2)) continue;
+    if (mode === "in" && (n < 2 || n > 8 || res.pts.length - n < 2 || (n === 2 && R() < 0.5))) continue;
+    if (mode === "fr" && (n < 4 || n > 10 || res.pts.length - n < 1)) continue;
     let lo = n - R.int(0, 3); if (lo < 0) lo = 0;
     const opts = [lo, lo + 1, lo + 2, lo + 3].map(String), answer = LET[n - lo];
     const kinds = {}; for (const p of res.pts) kinds[p.kind] = (kinds[p.kind] || 0) + 1;
-    const say = mode === "cl" ? `直线与圆相交的点共${n}个（直线与直线的交点不算）。` : `共${n}个：` + Object.entries(kinds).map(([k2, v]) => `${k2}${v}个`).join("、") + "。";
-    return { k: mode === "cl" ? "ptscl" : "pts", s: seed, v: GEN_VER, type: "图推", sub: "数交点", tag: mode === "cl" ? "曲直交点" : "全部交点",
-      fig: { segs: segs.map((x) => x.map((v) => Math.round(v * 10) / 10)), circle, pts: res.pts, cpts: res.cpts, mode },
-      stem: mode === "cl" ? "图中直线与圆一共有几个交点（只数曲直交点）？" : "图中一共有几个交点？（交叉、T形相接、拐角都算；几条线交于一点只算一个）",
-      opts, answer, exp: { 题眼: mode === "cl" ? "有直线又有曲线时，先单独数“曲直交点”，再看它和别的量（曲线数、直线数）的关系。" : "线条交叉、相接的地方多，线条数和面数又没有规律时，数交点。", 推导: say + "答完后图上红点就是全部交点，对着数一遍。", 易错: mode === "cl" ? "直线与直线的交点、直线端点落在圆内都不算曲直交点；一条直线穿过圆要数两个。" : "最容易漏的是T形点（线的端头接在另一条线上）和外框的拐角；几条线交在同一点只算一个。" } };
+    const kindsSay = Object.entries(kinds).map(([k2, v]) => `${KIND_NAME[k2]}${v}个`).join("、");
+    const tk = new Set(target.map((p) => `${p.x},${p.y}`));
+    const figPts = (mode === "cl" ? res.cpts : res.pts).map((p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, kind: p.kind, t: tk.has(`${p.x},${p.y}`) ? 1 : 0 }));
+    const legend = "答完后图上的点按种类上色：红＝十字交叉点，蓝＝T形点，绿＝拐角，紫＝几条线交于一点" + (mode === "cl" ? "，橙＝曲直交点" : "") + "；这次要数的点画得大，不数的画成小圆圈。";
+    const say = {
+      all: `共${n}个：${kindsSay}。`,
+      cl: `直线与圆相交的点共${n}个（直线与直线的交点不算）。`,
+      T: `T形点（一条线的线头落在另一条线中间）共${n}个；图里还有${res.pts.length - n}个别的交点（${Object.entries(kinds).filter(([k2]) => k2 !== "T形").map(([k2, v]) => KIND_NAME[k2] + v + "个").join("、")}），这次不数。`,
+      X: `十字交叉点（两条线互相穿过）共${n}个；图里还有${res.pts.length - n}个别的交点（${Object.entries(kinds).filter(([k2]) => k2 !== "交叉").map(([k2, v]) => KIND_NAME[k2] + v + "个").join("、")}），这次不数。`,
+      in: `外框里面的交点共${n}个；外框上另有${res.pts.length - n}个（拐角和别的线碰到外框的点），这次不数。`,
+      fr: `外框上的交点共${n}个（外框的拐角，加上别的线碰到、穿过外框的点）；外框里面另有${res.pts.length - n}个，这次不数。`,
+    }[mode];
+    const eye = {
+      all: "线条交叉、相接的地方多，线条数和面数又没有规律时，数交点。按顺序数：先拐角，再T形点，再十字交叉点，最后合起来。",
+      cl: "有直线又有曲线时，先单独数“曲直交点”，再看它和别的量（曲线数、直线数）的关系。",
+      T: "T形点认法：顺着每条线走到它的两个线头，线头落在另一条线的中间（不是另一条线的线头），就是一个T形点。",
+      X: "十字交叉点认法：两条线都穿过了这个点，四个方向都有线伸出去。线头停在别的线上的是T形点，不算。",
+      in: "分区域数交点时，先把外框描一圈，框上的点（拐角、碰到外框的点）全部划掉，剩下的才是框内交点。",
+      fr: "先沿着外框走一圈：外框每个拐角算一个，再看有哪些线碰到或穿过外框，每碰一处算一个。",
+    }[mode];
+    const trap = {
+      all: "最容易漏的是T形点（线的端头接在另一条线上）和外框的拐角；几条线交在同一点只算一个。",
+      cl: "直线与直线的交点、直线端点落在圆内都不算曲直交点；一条直线穿过圆要数两个。",
+      T: "拐角是两条线的线头碰在一起，不是T形点；十字交叉点两条线都穿过去，也不是T形点。",
+      X: "线头停在别的线上（T形）看起来也是“交”，但只有一边有线，不算十字交叉点。",
+      in: "外框上的点再多也不算框内交点；框内的十字交叉点、T形点、拐角都要算。",
+      fr: "外框自己的拐角最容易漏；线头落在外框上的T形点也算框上的交点。",
+    }[mode];
+    return { k: M.k, s: seed, v: GEN_VER, type: "图推", sub: "数交点", tag: M.tag,
+      fig: { segs: segs.map((x) => x.map((v) => Math.round(v * 10) / 10)), circle, pts: figPts, mode, nFrame: poly ? nFrame : 0 },
+      stem: M.stem, opts, answer, exp: { 题眼: eye, 推导: say + legend, 易错: trap } };
   }
   return null;
 }
@@ -572,5 +622,5 @@ function genFrac(seed) {
   }
   return null;
 }
-const GENS = { rec: genRec, tab: genTab, pts: (s) => genPts(s, "all"), ptscl: (s) => genPts(s, "cl"), grid: genGrid, frac: genFrac };
+const GENS = { rec: genRec, tab: genTab, pts: (s) => genPts(s, "all"), ptscl: (s) => genPts(s, "cl"), ptsT: (s) => genPts(s, "T"), ptsX: (s) => genPts(s, "X"), ptsIn: (s) => genPts(s, "in"), ptsFr: (s) => genPts(s, "fr"), grid: genGrid, frac: genFrac };
 if (typeof module !== "undefined") module.exports = { GENS, rng, analyze, REC, TAB, recFits, tabFits, FRAC, fitDiff, fitQuad, fred };

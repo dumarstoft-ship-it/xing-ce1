@@ -290,8 +290,14 @@ for extra in [SP / "xc/ss_extra.json", SP / "xc/fig_extra.json", SP / "xc/fig_mo
         if it.get("figsrc"): it["fig"] = fig(it.pop("figsrc"), it["id"].replace("/", "_"))
         Q.append(it)
 
+# 数交点真题按考法分三组（2026-11-29 用户：数交点好难，专训）
+PTS_GROUP = {"JS2020-076": 1, "JS2022-078": 1, "GD2020-XJ-Q046": 1, "GD2020-XZ-Q050": 1,
+             "GK2020-73": 2, "ZJ2024-072": 2, "ZJ2025-071": 2, "GK2018-71": 2, "GD2023-XZ-Q053": 2, "GK2016-76": 2,
+             "GK2021-72": 3, "GD2022-XZ-Q047": 3, "SZ2023-030": 3, "GK2022D-78": 3, "GK2017-78": 3, "SYDW2025-Q070": 3}
+for q in Q:
+    if q["set"] == "fig-pts": q["set"] = f"fig-pts{PTS_GROUP[q['id']]}"
 # 组内排序：新题在前、复习题在后
-order = {"m10": 0, "fig-pts": 1, "fig-grid": 2, "num-frac": 3, "num-rec": 4, "num-tab": 5, "num-adv": 6, "data-pct": 7}
+order = {"m10": 0, "fig-pts1": 1, "fig-pts2": 1.1, "fig-pts3": 1.2, "fig-grid": 2, "num-frac": 3, "num-rec": 4, "num-tab": 5, "num-adv": 6, "data-pct": 7}
 Q.sort(key=lambda q: (order[q["set"]], 1 if q.get("review") else 0, q.get("o", 20)))
 cfg = json.load(open(SP / "xc/config.json", encoding="utf8"))
 data = {**cfg, "questions": Q}

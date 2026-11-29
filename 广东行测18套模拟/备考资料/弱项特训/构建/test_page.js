@@ -99,14 +99,14 @@ const answerCur = async (pg, right) => pg.evaluate((right) => {
       ok(v.chk.length === 0 && (hash === 'stats' || v.sets > 0), `${name}页正常`, v);
     }
     // 每个真题组做完一遍
-    for (const sid of ['fig-pts', 'fig-grid', 'num-frac', 'num-rec', 'num-tab', 'num-adv', 'data-pct']) {
+    for (const sid of ['fig-pts1', 'fig-pts2', 'fig-pts3', 'fig-grid', 'num-frac', 'num-rec', 'num-tab', 'num-adv', 'data-pct']) {
       await pg.evaluate((sid) => startSet(sid), sid); await pg.waitForSelector('#qcard');
       const r = []; for (;;) { const x = await answerCur(pg, true); if (!x) break; r.push(x); await pg.click('#nextBtn'); }
       ok(r.length > 0 && r.every((x) => /答对了/.test(x.verdict) && x.chk.length === 0), `真题组 ${sid}：${r.length}道全部能作答、版面正常`, r.filter((x) => x.chk.length).map((x) => x.id + x.chk));
       await pg.click('button:text-is("返回")');
     }
     // 图上点标记
-    await pg.evaluate(() => startSet('fig-pts')); await pg.waitForSelector('#qcard .figwrap');
+    await pg.evaluate(() => startSet('fig-pts1')); await pg.waitForSelector('#qcard .figwrap');
     const box = await pg.locator('#qcard .figwrap').boundingBox();
     await pg.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.4); await pg.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
     let mk = await pg.evaluate(() => ({ dots: document.querySelectorAll('#qcard .dot').length, txt: document.querySelector('#markN').textContent }));
@@ -115,20 +115,20 @@ const answerCur = async (pg, right) => pg.evaluate((right) => {
     ok(mk === 1, '再点一下标记就取消', mk);
     await pg.click('button:text-is("退出")');
     // 自编速练：每种10题
-    for (const k of ['pts', 'ptscl', 'grid', 'rec', 'tab', 'frac']) {
+    for (const k of ['pts', 'ptscl', 'ptsT', 'ptsX', 'ptsIn', 'ptsFr', 'grid', 'rec', 'tab', 'frac']) {
       await pg.evaluate((k) => startRun(newIds(k, 10), k), k); await pg.waitForSelector('#qcard');
       const r = []; for (let i = 0; i < 10; i++) { const x = await answerCur(pg, i % 3 !== 0); if (!x) break; r.push(x);
-        if (k === 'pts' || k === 'ptscl') { const red = await pg.evaluate(() => document.querySelectorAll('#qcard svg circle[fill="#d23c2a"]').length); if (!red) r[r.length - 1].chk.push('答完没有红点'); }
+        if (k.startsWith('pts')) { const big = await pg.evaluate(() => ({ n: document.querySelectorAll('#qcard svg circle[r="2.6"]').length, ans: Number(S.run.list[S.run.pos - 1].opts[S.run.list[S.run.pos - 1].answer.charCodeAt(0) - 65]) })); if (big.n !== big.ans) r[r.length - 1].chk.push(`答完大点${big.n}个，答案${big.ans}`); }
         await pg.click('#nextBtn'); }
       ok(r.length === 10 && r.every((x) => x.chk.length === 0 && x.blocks.join() === '题眼,推导,易错'), `自编 ${k}：10题都正常`, r.filter((x) => x.chk.length).map((x) => x.chk));
       await pg.click('button:text-is("返回")');
     }
     const st = await pg.evaluate(() => ({ wrongGen: Object.keys(S.prog.r).filter((id) => id.startsWith('g:')).length, rk: Object.keys(S.prog.r).length, cnt: JSON.stringify(S.prog.cnt).length }));
-    ok(st.wrongGen === 24, '自编题只记答错的（6种×4题）', st);
+    ok(st.wrongGen === 40, '自编题只记答错的（10种×4题）', st);
     await pg.click('#tabs a[href="#wrong"]'); await pg.waitForTimeout(80);
     await pg.evaluate(() => startRun(wrongList((id, p) => id.startsWith('g:') && pendingRec(p)).map((x) => x.id), '重做'));
     const re = await pg.evaluate(() => ({ n: S.run.list.length, same: S.run.list.every((q) => q.id.startsWith('g:') && q.stem !== undefined) }));
-    ok(re.n === 24 && re.same, '自编错题能原样重出', re);
+    ok(re.n === 40 && re.same, '自编错题能原样重出', re);
     await pg.click('button:text-is("退出")');
     await pg.click('#tabs a[href="#stats"]'); await pg.waitForTimeout(80);
     const sv = await pg.evaluate(() => ({ rows: document.querySelectorAll('table.st tbody tr').length, chk: window.__chk() }));
@@ -162,7 +162,7 @@ const answerCur = async (pg, right) => pg.evaluate((right) => {
   console.log('4 深色模式、首页截图');
   {
     const d = await device(b, { dark: true }); await d.pg.screenshot({ path: path.join(__dirname, 'shot_home_dark.png'), fullPage: true });
-    await d.pg.evaluate(() => startSet('fig-pts')); await d.pg.waitForSelector('#qcard'); await d.pg.screenshot({ path: path.join(__dirname, 'shot_fig_dark.png'), fullPage: true });
+    await d.pg.evaluate(() => startSet('fig-pts1')); await d.pg.waitForSelector('#qcard'); await d.pg.screenshot({ path: path.join(__dirname, 'shot_fig_dark.png'), fullPage: true });
     await d.pg.evaluate(() => startSet('num-tab')); await d.pg.waitForSelector('#qcard'); await d.pg.screenshot({ path: path.join(__dirname, 'shot_tab_dark.png'), fullPage: true });
     ok(d.errs.length === 0, '无报错', d.errs); await d.ctx.close();
     const l = await device(b, {}); await l.pg.screenshot({ path: path.join(__dirname, 'shot_home.png'), fullPage: true });
