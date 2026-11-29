@@ -14,6 +14,8 @@
 
 每组真题前有方法要点（怎么认、怎么做、常见考法、易错）。真题解析分题眼、推导、易错三段。
 
+**数交点图解**（11月29日）：网页“图推”页顶上的按钮（或地址加 `#learn`）。一、交点长什么样（十字、T形、拐角、几线共点、穿过圆、线头搭在圆上、切点、两圆相交、不算的情况）；二、四步数法（拐角→T形→十字→几线共点，可一步步点开）；三、七种考法各配示意图；四、例题：综合求总数、曲直交点与切点、框上框内、一道完整的五图题、M10第47题原题。
+
 ## 题从哪里来
 
 - 国考2014—2024年、江苏2020—2024年A类、浙江2020—2025年、广东旧卷和广东事业单位统考：用官方答案核对，解析重写成题眼—推导—易错。
@@ -29,5 +31,5 @@
 ## 文件
 
 - `site/`：网页（index.html、data.json、fig/题图）。
-- `构建/`：`page.html`（页面模板）、`gen.js`（自编题生成器）、`svg.js`（自编图形）、`config.json`（分组、方法要点、首页计划）、`build.py`（组装 data.json 和题图）、`assemble.py`（把生成器嵌进页面）、`ss_extra.py`→`ss_extra.json`（数推“三项关系”真题的答案与解析）、`fig_more.py`→`fig_more.json`（第二批图推题的答案与解析）、`frac_real.py`→`frac_real.json`（江浙卷分数数列）、`frac_more.py`→`frac_more.json`（国考、粉笔模考分数数列）、`check_frac.js`（分数速练独立复核）、`check_ss.js`（用程序穷举常见三项运算复核答案）、测试脚本；`解题记录/` 是解题人原始记录。
+- `构建/`：`page.html`（页面模板）、`gen.js`（自编题生成器）、`svg.js`（自编图形）、`config.json`（分组、方法要点、首页计划）、`build.py`（组装 data.json 和题图）、`assemble.py`（把生成器嵌进页面）、`ss_extra.py`→`ss_extra.json`（数推“三项关系”真题的答案与解析）、`fig_more.py`→`fig_more.json`（第二批图推题的答案与解析）、`frac_real.py`→`frac_real.json`（江浙卷分数数列）、`frac_more.py`→`frac_more.json`（国考、粉笔模考分数数列）、`check_frac.js`（分数速练独立复核）、`learn_pts.js`→`learn_pts.json`（数交点图解的示意图，交点由程序按线条算出）、`check_ss.js`（用程序穷举常见三项运算复核答案）、测试脚本；`解题记录/` 是解题人原始记录。
 - 重新生成：`python3 构建/build.py site && python3 构建/assemble.py site`（在本目录下运行；build.py 里的路径指向仓库原卷和临时目录，换环境要改）。

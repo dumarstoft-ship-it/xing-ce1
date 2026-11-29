@@ -301,6 +301,8 @@ order = {"m10": 0, "fig-pts1": 1, "fig-pts2": 1.1, "fig-pts3": 1.2, "fig-grid": 
 Q.sort(key=lambda q: (order[q["set"]], 1 if q.get("review") else 0, q.get("o", 20)))
 cfg = json.load(open(SP / "xc/config.json", encoding="utf8"))
 data = {**cfg, "questions": Q}
+lp = SP / "xc/learn_pts.json"
+if lp.exists(): data["learn"] = json.load(open(lp, encoding="utf8"))      # 数交点图解（learn_pts.js 算出的示意图）
 for st in data["sets"]:
     st["count"] = sum(1 for q in Q if q["set"] == st["id"])
 json.dump(data, open(OUT / "data.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))

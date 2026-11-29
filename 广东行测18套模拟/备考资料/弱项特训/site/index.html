@@ -117,6 +117,34 @@ details.card .body { padding: 0 12px 12px; display: grid; gap: 8px; }
 .fr .fn { border-bottom: 1.5px solid currentColor; padding: 0 .16em .04em; }
 .fr .fd { padding: .04em .16em 0; }
 .opt .fr .fb { font-size: .88em; }
+/* 数交点图解 */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.legend span { white-space: nowrap; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend i.ring { background: #fff !important; border: 2px solid #e07b00; width: 9px; height: 9px; }
+.legend i.free { background: #fff !important; border: 1.5px solid #8a8f8d; width: 8px; height: 8px; }
+.lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.lcard { border: 1px solid var(--line); border-radius: var(--r); padding: 8px; min-width: 0; }
+.lfig { background: var(--paper); color: var(--paper-ink); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.lfig svg { display: block; width: 100%; height: auto; }
+.lcard h4, .lform h4 { margin: 8px 0 4px; font-size: 14.5px; }
+.lcard p { margin: 0; font-size: 13.5px; line-height: 1.65; }
+.lsteps { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+.lsteps .btn { padding: 6px 10px; font-size: 13.5px; }
+.lsteps .btn.on { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.ltext { font-size: 15px; line-height: 1.8; margin: 6px 0 0; min-height: 3.6em; }
+.lbig { max-width: 560px; margin: 10px auto 0; }
+.lrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
+.lrow figure { margin: 0; min-width: 0; }
+.lrow figcaption { font-size: 13px; text-align: center; color: var(--muted); margin-top: 4px; }
+.lform { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; }
+.lform p { font-size: 14px; line-height: 1.75; margin: 8px 0 0; }
+.exq { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+.exq .qm { display: grid; place-items: center; font: 700 30px var(--serif); background: var(--paper); color: var(--paper-ink); border: 1px solid var(--line); border-radius: 8px; aspect-ratio: 1; }
+.exo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.exo figure, .exq figure { margin: 0; min-width: 0; }
+.exo figcaption, .exq figcaption { text-align: center; font-size: 13px; color: var(--muted); }
+@media (max-width: 560px) { .exq { grid-template-columns: repeat(2, minmax(0, 1fr)); } .exo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .figbox { background: var(--paper); color: var(--paper-ink); border-radius: 8px; padding: 10px; border: 1px solid var(--line); margin-bottom: 12px; }
 .figwrap { position: relative; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .figwrap img, .figwrap svg { display: block; width: 100%; height: auto; }
@@ -1096,7 +1124,7 @@ function wrongList(filter) {
 }
 
 // ---------- 路由与外框 ----------
-const ROUTES = ["home", "fig", "num", "data", "wrong", "stats"];
+const ROUTES = ["home", "fig", "num", "data", "wrong", "stats", "learn"];
 function current() { const h0 = location.hash.replace("#", ""); return ROUTES.includes(h0) ? h0 : "home"; }
 function updateTabs() {
   const r = S.run ? "" : current();
@@ -1111,7 +1139,7 @@ function route(keep) {
   shownDay = dayStr(); renderCountdown(); updateTabs();
   if (S.run) { renderRun(); return; }
   const y = window.scrollY;
-  const view = { home: viewHome, fig: viewModule.bind(null, "图推"), num: viewModule.bind(null, "数推"), data: viewModule.bind(null, "资料"), wrong: viewWrong, stats: viewStats }[current()];
+  const view = { home: viewHome, fig: viewModule.bind(null, "图推"), num: viewModule.bind(null, "数推"), data: viewModule.bind(null, "资料"), wrong: viewWrong, stats: viewStats, learn: viewLearn }[current()];
   $("#main").replaceChildren(...[].concat(view()));
   window.scrollTo(0, keep === true ? y : 0);
 }
@@ -1164,12 +1192,94 @@ function viewModule(mod) {
   const box = h("section", { class: "panel" }, h("h2", { text: S.data.modules[mod].title }), h("p", { class: "sub", text: S.data.modules[mod].intro }));
   const cardEls = h("div", { class: "sets", style: "margin-top:12px" }, ...cards.map((c) => methodCard(c)));
   const real = h("section", { class: "panel" }, h("h2", { text: "真题" }), h("p", { class: "sub", text: "按规律分组。做过的题标“做过”，放在每组后面。" }), h("div", { class: "sets", style: "margin-top:10px" }, ...sets.map(setRow)));
+  if (mod === "图推" && S.data.learn) box.append(h("div", { class: "row", style: "margin-top:10px" }, h("a", { class: "btn primary", href: "#learn" }, "数交点图解（先看这个）"), h("span", { class: "note", text: "四种交点、四步数法、七种考法，例题一步步演示" })));
   const out = [box, cardEls, real];
   if (GEN_ROWS[mod].length) out.push(h("section", { class: "panel" }, h("h2", { text: "自编速练" }), h("p", { class: "sub", text: "程序按规律现出题，题量不限，不是真题；答错的自动进错题本，可以原样重做。" }),
     h("div", { class: "row", style: "margin-top:8px" }, h("label", { class: "note", for: "batchSel" }, "每次题数"), batchSelect()),
     h("div", { class: "sets", style: "margin-top:10px" }, ...GEN_ROWS[mod].map(genRow))));
   if (syncing()) out.splice(1, 0, h("p", { class: "note", text: "正在同步云端的做题记录，同步好就能开始（最多等10秒）。" }));
   return out;
+}
+// ---------- 数交点图解 ----------
+const LCOL = { 交叉: "#d23c2a", T形: "#1f5fbf", 拐角: "#2e8b3d", 多线: "#8a3fb0", 曲直: "#e07b00", 切点: "#e07b00", 曲曲: "#c2185b" };
+function learnSVG(f, o = {}) {
+  // o.kinds：要标出的交点种类（null＝全部）；o.only：曲直点只标 "cross"（穿过）或 "end"（线头在圆上）；o.region："on"/"in"/"all" 按框上、框内着色；o.num：给标出的点编号；o.free：画悬空线头
+  const esc = (v) => (+v).toFixed(2);
+  let out = `<svg viewBox="0 0 ${f.w} ${f.h}" role="img" aria-label="示意图">`;
+  for (const c of f.circles || []) out += `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="none" stroke="#1d1d1d" stroke-width="1.5"/>`;
+  for (const sg of f.segs) out += `<line x1="${sg[0]}" y1="${sg[1]}" x2="${sg[2]}" y2="${sg[3]}" stroke="#1d1d1d" stroke-width="1.5" stroke-linecap="round"/>`;
+  if (f.dot) out += `<circle cx="${f.dot.x}" cy="${f.dot.y}" r="3.2" fill="#111"/>`;
+  if (o.free !== false) for (const p of f.free || []) out += `<circle cx="${esc(p.x)}" cy="${esc(p.y)}" r="1.6" fill="#fff" stroke="#8a8f8d" stroke-width="0.8"/>`;
+  let k = 0; const R0 = f.w <= 100 ? 3.3 : 2.7, FS = f.w <= 100 ? 6.4 : 5.4;
+  for (const p of f.pts) {
+    let col = LCOL[p.kind] || "#d23c2a";
+    if (o.region) { const want = o.region === "all" || (o.region === "on") === !!p.onFrame; if (!want) continue; col = p.onFrame ? "#1f5fbf" : "#d23c2a"; }
+    else {
+      if (o.kinds && !o.kinds.includes(p.kind)) continue;
+      if (o.only && p.kind === "曲直" && (o.only === "end") !== !!p.end) continue;
+    }
+    k++;
+    out += p.kind === "切点" && !o.region ? `<circle cx="${esc(p.x)}" cy="${esc(p.y)}" r="${R0 - 0.2}" fill="#fff" stroke="${col}" stroke-width="1.7"/>` : `<circle cx="${esc(p.x)}" cy="${esc(p.y)}" r="${R0}" fill="${col}" stroke="#fff" stroke-width="0.6"/>`;
+    if (o.num) out += `<text x="${esc(p.x + R0 + 0.6)}" y="${esc(p.y - R0)}" font-size="${FS}" font-family="sans-serif" font-weight="700" fill="${col}" stroke="#fff" stroke-width="1.3" paint-order="stroke">${k}</text>`;
+  }
+  return out + `</svg>`;
+}
+function legendEl() {
+  const it = (c, t, cls) => h("span", null, h("i", { class: cls || "", style: `background:${c}` }), t);
+  return h("div", { class: "legend" }, it(LCOL.交叉, "十字交叉点"), it(LCOL.T形, "T形点"), it(LCOL.拐角, "拐角"), it(LCOL.多线, "几条线交于一点"), it(LCOL.曲直, "曲直交点"), it("#fff", "切点", "ring"), it(LCOL.曲曲, "两圆交点"), it("#fff", "悬空线头（不算）", "free"));
+}
+function stepper(fig, steps, opts = {}) {
+  const box = h("div", { class: "lfig lbig", html: learnSVG(fig, { kinds: [], free: true }) });
+  const text = h("p", { class: "ltext", text: opts.start || "先自己在心里数一遍，再按①②③……一步步看。" });
+  const btns = steps.map((st, i) => h("button", { class: "btn", onclick: () => {
+    for (const b of btns) b.classList.remove("on"); btns[i].classList.add("on");
+    const last = i === steps.length - 1;
+    box.innerHTML = learnSVG(fig, st.region ? { region: st.region, num: true } : { kinds: st.kinds, only: st.only, num: last || st.num });
+    text.textContent = st.text;
+  } }, st.title));
+  return h("div", null, box, h("div", { class: "lsteps" }, ...btns), text);
+}
+function viewLearn() {
+  const L = S.data.learn;
+  if (!L) return [h("section", { class: "panel" }, h("p", { text: "图解还没有加载。" }))];
+  const head = h("section", { class: "panel" }, h("h2", { text: "数交点图解" }),
+    h("p", { class: "sub", text: "按顺序看：一、交点长什么样 → 二、四步数法 → 三、七种考法 → 四、例题一步步数。图里的点都是程序按线条算出来的，颜色代表种类：" }), legendEl(),
+    h("div", { class: "row", style: "margin-top:10px" }, h("a", { class: "btn ghost", href: "#fig" }, "← 回图推")));
+  const kinds = h("section", { class: "panel" }, h("h2", { text: "一、交点长什么样" }), h("p", { class: "sub", text: "交点就是线和线相遇的点。下面每张小图里，彩色点是交点，灰色小圆圈是悬空的线头（不算交点）。" }),
+    h("div", { class: "lgrid" }, ...L.kinds.map((k) => h("div", { class: "lcard" }, h("div", { class: "lfig", html: learnSVG(k.fig) }), h("h4", { text: k.title }), h("p", { text: k.text })))));
+  const demo = h("section", { class: "panel" }, h("h2", { text: "二、四步数法：分开数，再加起来" }),
+    h("p", { class: "sub", text: "一眼扫全图最容易漏。固定按“拐角 → T形点 → 十字交叉点 → 几条线交于一点”分四类数，最后相加。" }), stepper(L.demo.fig, L.demo.steps));
+  const forms = h("section", { class: "panel" }, h("h2", { text: "三、七种考法" }), h("p", { class: "sub", text: "广东卷、国考、江浙卷考过的数交点题，大致就这七种。" }),
+    ...L.forms.map((F) => h("div", { class: "lform" }, h("h4", { text: F.title }),
+      h("div", { class: "lrow" }, ...F.figs.map((fg, i) => h("figure", null, h("div", { class: "lfig", html: learnSVG(fg, F.frameMode ? { region: "all" } : { kinds: (F.show[i] || F.show[0]) }) }), h("figcaption", { text: F.caps[i] || "" })))),
+      h("p", { text: F.text }))));
+  const exs = h("section", { class: "panel" }, h("h2", { text: "四、例题：一步步数" }), h("p", { class: "sub", text: "先自己数，写下答案，再一步步点开对照。" }));
+  for (const E of L.examples) {
+    const sec = h("div", { class: "lform" }, h("h4", { text: E.title }));
+    if (E.fig) sec.append(stepper(E.fig, E.steps, E.frameMode ? { start: "框上的点画成蓝色，框内的点画成红色。先自己数，再看①②③。" } : {}));
+    else if (E.panels) {
+      let shown = false;
+      const draw = () => {
+        q.replaceChildren(...E.panels.map((f, i) => h("figure", null, h("div", { class: "lfig", html: learnSVG(f, shown ? { kinds: null, num: true } : { kinds: [] }) }), h("figcaption", { text: shown ? `图${i + 1}：${f.pts.length}个` : `图${i + 1}` }))), h("div", { class: "qm", text: "？" }));
+        o.replaceChildren(...E.opts.map((f, i) => h("figure", null, h("div", { class: "lfig", html: learnSVG(f, shown ? { kinds: null, num: true } : { kinds: [] }) }), h("figcaption", { text: LET[i] + (shown ? `：${f.pts.length}个` : "") }))));
+        ex.hidden = !shown; tg.textContent = shown ? "隐藏交点" : "显示交点和解析";
+      };
+      const q = h("div", { class: "exq" }), o = h("div", { class: "exo" }), ex = h("p", { class: "ltext", text: E.text, hidden: true });
+      const tg = h("button", { class: "btn primary", onclick: () => { shown = !shown; draw(); } }, "显示交点和解析");
+      sec.append(q, o, h("div", { class: "lsteps" }, tg), ex); draw();
+    } else if (E.real) {
+      const q = getQ(E.real);
+      if (q) {
+        const ex = h("div", { class: "reveal", hidden: true }, ...["题眼", "推导", "易错"].filter((k) => q.exp[k]).map((k) => blk(k === "推导" ? "good" : k === "易错" ? "trap" : "", k, q.exp[k])));
+        sec.append(h("div", { class: "figbox" }, h("img", { src: q.fig, alt: "M10第47题题图", style: "width:100%;height:auto;display:block" })),
+          h("div", { class: "lsteps" }, h("button", { class: "btn primary", onclick: (e) => { ex.hidden = !ex.hidden; e.target.textContent = ex.hidden ? `看答案（${q.answer}）和解析` : "收起解析"; } }, `看答案（${q.answer}）和解析`), h("button", { class: "btn", onclick: () => startRun([E.real], "M10第47题重做") }, "当作新题重做")), ex);
+      }
+    }
+    exs.append(sec);
+  }
+  const go = h("section", { class: "panel" }, h("h2", { text: "看完去练" }), h("p", { class: "sub", text: "按顺序各做10题；①②做到九成再往后。" }),
+    h("div", { class: "row", style: "margin-top:10px;flex-wrap:wrap;gap:8px" }, ...GEN_ROWS["图推"].filter((g) => g.k.startsWith("pts")).map((g) => h("button", { class: "btn", onclick: () => startRun(newIds(g.k, 10), g.title) }, g.title.replace("（自编）", "")))));
+  return [head, kinds, demo, forms, exs, go];
 }
 function viewHome() {
   const today = dayStr(), D = sumCnt("d"), td = D[today] || [0, 0];
