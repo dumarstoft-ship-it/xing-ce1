@@ -14,10 +14,10 @@ function svgPts(fig, showPts) {
   }
   return out + `</svg>`;
 }
-function svgGrid(g, cell) {
+function svgGrid(g, cell, fill) {
   const R = g.length, C = g[0].length, W = C * cell + 2, H = R * cell + 2;
   let out = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="gridfig" role="img" aria-label="方格">`;
-  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) out += `<rect x="${1 + j * cell}" y="${1 + i * cell}" width="${cell}" height="${cell}" fill="${g[i][j] ? "#9a9a9a" : "#fff"}" stroke="#222" stroke-width="1.5"/>`;
+  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) out += `<rect x="${1 + j * cell}" y="${1 + i * cell}" width="${cell}" height="${cell}" fill="${g[i][j] ? (fill || "#9a9a9a") : "#fff"}" stroke="#222" stroke-width="1.5"/>`;
   return out + `</svg>`;
 }
 function svgCircles(list) {        // 四格圆：每个圆按 左上、右上、左下、右下 四个数

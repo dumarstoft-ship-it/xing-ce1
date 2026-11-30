@@ -61,7 +61,7 @@ const answerCur = async (pg, right) => pg.evaluate((right) => {
   {
     const d = await device(b, {}); const pg = d.pg;
     const home = await pg.evaluate(() => ({ steps: document.querySelectorAll('.step').length, h2: document.querySelector('main h2').textContent, note: [...document.querySelectorAll('.cloudNote')].map((x) => x.textContent).join(''), chk: window.__chk() }));
-    ok(home.steps === 10 && /M10/.test(home.h2), '首页：标题和10步计划', home);
+    ok(home.steps === 11 && /M10/.test(home.h2), '首页：标题和11步计划', home);
     ok(/只存在这台设备/.test(home.note), '本机模式有提示', home.note);
     await pg.click('.step button'); await pg.waitForSelector('#qcard');
     const res = [];
@@ -99,7 +99,7 @@ const answerCur = async (pg, right) => pg.evaluate((right) => {
       ok(v.chk.length === 0 && (hash === 'stats' || v.sets > 0), `${name}页正常`, v);
     }
     // 每个真题组做完一遍
-    for (const sid of ['fig-pts1', 'fig-pts2', 'fig-pts3', 'fig-grid', 'num-frac', 'num-rec', 'num-tab', 'num-adv', 'data-pct']) {
+    for (const sid of ['fig-pts1', 'fig-pts2', 'fig-pts3', 'fig-grid', 'fig-sty', 'num-frac', 'num-rec', 'num-tab', 'num-adv', 'data-pct']) {
       await pg.evaluate((sid) => startSet(sid), sid); await pg.waitForSelector('#qcard');
       const r = []; for (;;) { const x = await answerCur(pg, true); if (!x) break; r.push(x); await pg.click('#nextBtn'); }
       ok(r.length > 0 && r.every((x) => /答对了/.test(x.verdict) && x.chk.length === 0), `真题组 ${sid}：${r.length}道全部能作答、版面正常`, r.filter((x) => x.chk.length).map((x) => x.id + x.chk));
@@ -115,7 +115,7 @@ const answerCur = async (pg, right) => pg.evaluate((right) => {
     ok(mk === 1, '再点一下标记就取消', mk);
     await pg.click('button:text-is("退出")');
     // 自编速练：每种10题
-    for (const k of ['pts', 'ptscl', 'ptsT', 'ptsX', 'ptsIn', 'ptsFr', 'grid', 'rec', 'tab', 'frac']) {
+    for (const k of ['pts', 'ptscl', 'ptsT', 'ptsX', 'ptsIn', 'ptsFr', 'grid', 'sty', 'rec', 'tab', 'frac']) {
       await pg.evaluate((k) => startRun(newIds(k, 10), k), k); await pg.waitForSelector('#qcard');
       const r = []; for (let i = 0; i < 10; i++) { const x = await answerCur(pg, i % 3 !== 0); if (!x) break; r.push(x);
         if (k.startsWith('pts')) { const big = await pg.evaluate(() => ({ n: document.querySelectorAll('#qcard svg circle[r="2.6"]').length, ans: Number(S.run.list[S.run.pos - 1].opts[S.run.list[S.run.pos - 1].answer.charCodeAt(0) - 65]) })); if (big.n !== big.ans) r[r.length - 1].chk.push(`答完大点${big.n}个，答案${big.ans}`); }
@@ -124,11 +124,11 @@ const answerCur = async (pg, right) => pg.evaluate((right) => {
       await pg.click('button:text-is("返回")');
     }
     const st = await pg.evaluate(() => ({ wrongGen: Object.keys(S.prog.r).filter((id) => id.startsWith('g:')).length, rk: Object.keys(S.prog.r).length, cnt: JSON.stringify(S.prog.cnt).length }));
-    ok(st.wrongGen === 40, '自编题只记答错的（10种×4题）', st);
+    ok(st.wrongGen === 44, '自编题只记答错的（11种×4题）', st);
     await pg.click('#tabs a[href="#wrong"]'); await pg.waitForTimeout(80);
     await pg.evaluate(() => startRun(wrongList((id, p) => id.startsWith('g:') && pendingRec(p)).map((x) => x.id), '重做'));
     const re = await pg.evaluate(() => ({ n: S.run.list.length, same: S.run.list.every((q) => q.id.startsWith('g:') && q.stem !== undefined) }));
-    ok(re.n === 40 && re.same, '自编错题能原样重出', re);
+    ok(re.n === 44 && re.same, '自编错题能原样重出', re);
     await pg.click('button:text-is("退出")');
     await pg.click('#tabs a[href="#stats"]'); await pg.waitForTimeout(80);
     const sv = await pg.evaluate(() => ({ rows: document.querySelectorAll('table.st tbody tr').length, chk: window.__chk() }));

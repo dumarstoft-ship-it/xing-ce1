@@ -622,5 +622,80 @@ function genFrac(seed) {
   }
   return null;
 }
-const GENS = { rec: genRec, tab: genTab, pts: (s) => genPts(s, "all"), ptscl: (s) => genPts(s, "cl"), ptsT: (s) => genPts(s, "T"), ptsX: (s) => genPts(s, "X"), ptsIn: (s) => genPts(s, "in"), ptsFr: (s) => genPts(s, "fr"), grid: genGrid, frac: genFrac };
+// ===== 5. 样式运算：三幅图的关系（叠加、去同存异、求同、黑白运算） =====
+// 两组图：第一组 A、B、C＝A∘B，第二组 D、E、？；九宫格：前两行给出规律（按行，少数按列），第三行求问号。
+// 规则必须由给出的完整组唯一确定：四种组合（黑黑、黑白、白黑、白白）都要在完整组里出现过；九宫格还要排除“换个方向也说得通”。
+const STY = [
+  { id: "xor", w: 3, name: "去同存异（相同消去、不同留下）", f: (a, b) => a ^ b },
+  { id: "or", w: 2, name: "叠加（有一幅黑就黑）", f: (a, b) => a | b },
+  { id: "and", w: 2, name: "求同（两幅都黑才黑）", f: (a, b) => a & b },
+  { id: "xnor", w: 1.5, name: "同则黑、异则白", f: (a, b) => 1 - (a ^ b) },
+  { id: "nor", w: 1, name: "都白才黑", f: (a, b) => 1 - (a | b) },
+  { id: "sub", w: 1, name: "第一幅去掉第二幅的黑格", f: (a, b) => a & (1 - b) },
+];
+const CN = (v) => (v ? "黑" : "白");
+function styTable(pairs) {               // pairs: [[a,b,c]…]，一致就返回 {"00":c…}，矛盾返回 null
+  const t = {};
+  for (const [a, b, c] of pairs) { const k = `${a}${b}`; if (k in t && t[k] !== c) return null; t[k] = c; }
+  return t;
+}
+function genSty(seed) {
+  const R = rng(seed);
+  const pickRule = () => { const tot = STY.reduce((x, r) => x + r.w, 0); let v = R() * tot; for (const r of STY) { v -= r.w; if (v < 0) return r; } return STY[0]; };
+  for (let tries = 0; tries < 500; tries++) {
+    const n = R.pick([3, 3, 4]), fmt = R.pick(["two", "nine", "nine"]), dir = fmt === "nine" && R() < 0.3 ? "col" : "row";
+    const rule = pickRule();
+    const rnd = () => Array.from({ length: n }, () => Array.from({ length: n }, () => (R() < 0.5 ? 1 : 0)));
+    const op = (A, B) => A.map((row, i) => row.map((v, j) => rule.f(v, B[i][j])));
+    const dens = (g) => g.flat().reduce((x, v) => x + v, 0) / (n * n);
+    // M[r][c]：九宫格第 r 行第 c 幅（两组图只用第0、1行，各3幅）
+    const rows = fmt === "two" ? 2 : 3, M = [];
+    for (let r = 0; r < rows; r++) M.push([rnd(), rnd(), null]);
+    if (dir === "row") for (let r = 0; r < rows; r++) M[r][2] = op(M[r][0], M[r][1]);
+    else { for (let c = 0; c < 3; c++) { if (c === 2) { M[0][2] = rnd(); M[1][2] = rnd(); } M[2][c] = op(M[0][c], M[1][c]); } }
+    const ans = dir === "row" ? M[rows - 1][2] : M[2][2];
+    const all = M.flat();
+    if (all.some((g) => dens(g) < 0.2 || dens(g) > 0.8)) continue;
+    // 完整组里的组合
+    const pairs = [];
+    if (dir === "row") { for (let r = 0; r < rows - 1; r++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) pairs.push([M[r][0][i][j], M[r][1][i][j], M[r][2][i][j]]); }
+    else { for (let c = 0; c < 2; c++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) pairs.push([M[0][c][i][j], M[1][c][i][j], M[2][c][i][j]]); }
+    const tb = styTable(pairs);
+    if (!tb || Object.keys(tb).length < 4) continue;                     // 四种组合都要出现，规则才唯一
+    // 换个方向也说得通的，换一道
+    if (fmt === "nine") {
+      const alt = [];
+      if (dir === "row") { for (let c = 0; c < 2; c++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) alt.push([M[0][c][i][j], M[1][c][i][j], M[2][c][i][j]]); }
+      else { for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) alt.push([M[r][0][i][j], M[r][1][i][j], M[r][2] ? M[r][2][i][j] : 0]); }
+      if (styTable(alt)) continue;
+    }
+    // 选项：正确图＋用错规则的图＋改一两格的图
+    const key = (g) => g.flat().join("");
+    const [Q1, Q2] = dir === "row" ? [M[rows - 1][0], M[rows - 1][1]] : [M[0][2], M[1][2]];
+    const cand = [];
+    for (const r2 of R.shuffle(STY)) if (r2.id !== rule.id) { const g = Q1.map((row, i) => row.map((v, j) => r2.f(v, Q2[i][j]))); cand.push({ g, why: `用的是“${r2.name}”` }); }
+    const flip = (g, k) => { const h2 = g.map((row) => row.slice()); const idx = R.shuffle(Array.from({ length: n * n }, (_, q) => q)).slice(0, k); for (const q of idx) h2[Math.floor(q / n)][q % n] ^= 1; return h2; };
+    const opts = [{ g: ans, why: "" }];
+    const pool = [cand[0], { g: flip(ans, 1), why: "" }, cand[1], { g: flip(ans, 2), why: "" }, cand[2], { g: flip(ans, 1), why: "" }];
+    for (const c of pool) { if (opts.length >= 4) break; if (!c || opts.some((o) => key(o.g) === key(c.g)) || dens(c.g) === 0 || dens(c.g) === 1) continue; opts.push(c); }
+    if (opts.length < 4) continue;
+    const order = R.shuffle([0, 1, 2, 3]), O = order.map((k) => opts[k]), answer = LET[order.indexOf(0)];
+    const diffSay = (g) => { const d = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (g[i][j] !== ans[i][j]) d.push(`第${i + 1}行第${j + 1}格应为${CN(ans[i][j])}`); return d.slice(0, 2).join("、"); };
+    const optSay = O.map((o, k) => (k === order.indexOf(0) ? null : `${LET[k]}项${o.why ? o.why + "，" : ""}${diffSay(o.g)}`)).filter(Boolean).join("；");
+    const tableSay = ["11", "10", "01", "00"].map((k) => `${CN(+k[0])}＋${CN(+k[1])}＝${CN(tb[k])}`).join("，");
+    const where = fmt === "two" ? "第一组三幅图" : dir === "row" ? "第一行" : "第一列";
+    const verify = fmt === "two" ? "" : dir === "row" ? "第二行照样成立。" : "第二列照样成立。";
+    const colNote = dir === "col" ? "先按行看，第一行前两幅叠起来得不到第三幅（逐格一对就有矛盾）；换成按列看（上＋中＝下）。" : "";
+    const nBlack = ans.flat().reduce((x, v) => x + v, 0);
+    return { k: "sty", s: seed, v: GEN_VER, type: "图推", sub: "样式运算", tag: rule.name + (dir === "col" ? "（按列）" : ""),
+      fig: { n, fmt, dir, M: M.map((row) => row.map((g) => g)), opts: O.map((o) => o.g) },
+      stem: fmt === "two" ? "左边一组三幅图有一个规律，右边一组照同样的规律。从四个选项中选出最合适的一个填入问号处：" : "从四个选项中选出最合适的一个填入问号处，使九宫格呈现一定的规律性：",
+      opts: LET.slice(), answer,
+      exp: { 题眼: "每幅图都是同样的方格，轮廓完全相同，只有黑白不同，黑格个数又没有规律，提示样式运算：把前两幅同一位置的格子叠起来，看第三幅这一格变成什么颜色。",
+        推导: `${colNote}${where}逐格对照：${tableSay}，即${rule.name}。${verify}\n问号处按同样的规则逐格算：${dir === "row" ? (fmt === "two" ? "右边一组前两幅" : "第三行前两幅") : "第三列上、中两幅"}叠起来，得到${nBlack}个黑格的图，${answer}项符合。${optSay}。`,
+        易错: rule.id === "xor" ? "去同存异是“相同的消去”：黑＋黑也变白，别当成叠加；白＋白始终是白。" : rule.id === "or" ? "叠加时只要有一幅是黑就是黑，黑＋黑仍是黑，别当成去同存异把它消掉。" : rule.id === "and" ? "求同只留两幅都黑的格子，黑＋白要变白；第三幅明显比前两幅都少黑格，就先试求同、去同存异。" : rule.id === "xnor" ? "白＋白也会变黑，只盯黑格会看漏；四种组合（黑黑、黑白、白黑、白白）要逐一核对。" : rule.id === "nor" ? "黑格出现在前两幅都没涂的位置，是“都白才黑”；四种组合逐一核对，别只看黑格。" : "这条规则分前后：第一幅的黑格去掉第二幅也黑的部分，顺序换了答案就变，所以要分清哪幅在前。" } };
+  }
+  return null;
+}
+const GENS = { rec: genRec, tab: genTab, pts: (s) => genPts(s, "all"), ptscl: (s) => genPts(s, "cl"), ptsT: (s) => genPts(s, "T"), ptsX: (s) => genPts(s, "X"), ptsIn: (s) => genPts(s, "in"), ptsFr: (s) => genPts(s, "fr"), grid: genGrid, frac: genFrac, sty: genSty };
 if (typeof module !== "undefined") module.exports = { GENS, rng, analyze, REC, TAB, recFits, tabFits, FRAC, fitDiff, fitQuad, fred };

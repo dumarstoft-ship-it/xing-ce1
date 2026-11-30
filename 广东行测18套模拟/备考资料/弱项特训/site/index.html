@@ -117,6 +117,21 @@ details.card .body { padding: 0 12px 12px; display: grid; gap: 8px; }
 .fr .fn { border-bottom: 1.5px solid currentColor; padding: 0 .16em .04em; }
 .fr .fd { padding: .04em .16em 0; }
 .opt .fr .fb { font-size: .88em; }
+.figbox.nine { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; align-items: center; justify-items: center; gap: 8px 10px; }
+.figbox.nine .qm, .figbox.grids .qm { display: inline-grid; place-items: center; min-width: 40px; font: 700 26px var(--serif); }
+/* 三幅图的关系 */
+.trow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.trow figure { margin: 0; width: 62px; }
+.trow .tfig svg { display: block; width: 62px; height: 62px; }
+.trow figcaption { font-size: 12px; text-align: center; color: var(--muted); margin-top: 2px; }
+.tnine .trow { margin-top: 4px; }
+.trow.sm { gap: 6px; }
+.trow.sm figure, .trow.sm .tfig svg { width: 44px; height: 44px; }
+.tgroups { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.tgrp { border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px 8px; }
+.tgrp .tg-l { font-size: 12px; color: var(--muted); }
+.tgrp .trow { margin-top: 2px; }
+.tlist { margin: 8px 0 0; padding-left: 1.3em; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.7; }
 /* 数交点图解 */
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-top: 10px; }
 .legend span { white-space: nowrap; }
@@ -867,7 +882,82 @@ function genFrac(seed) {
   }
   return null;
 }
-const GENS = { rec: genRec, tab: genTab, pts: (s) => genPts(s, "all"), ptscl: (s) => genPts(s, "cl"), ptsT: (s) => genPts(s, "T"), ptsX: (s) => genPts(s, "X"), ptsIn: (s) => genPts(s, "in"), ptsFr: (s) => genPts(s, "fr"), grid: genGrid, frac: genFrac };
+// ===== 5. 样式运算：三幅图的关系（叠加、去同存异、求同、黑白运算） =====
+// 两组图：第一组 A、B、C＝A∘B，第二组 D、E、？；九宫格：前两行给出规律（按行，少数按列），第三行求问号。
+// 规则必须由给出的完整组唯一确定：四种组合（黑黑、黑白、白黑、白白）都要在完整组里出现过；九宫格还要排除“换个方向也说得通”。
+const STY = [
+  { id: "xor", w: 3, name: "去同存异（相同消去、不同留下）", f: (a, b) => a ^ b },
+  { id: "or", w: 2, name: "叠加（有一幅黑就黑）", f: (a, b) => a | b },
+  { id: "and", w: 2, name: "求同（两幅都黑才黑）", f: (a, b) => a & b },
+  { id: "xnor", w: 1.5, name: "同则黑、异则白", f: (a, b) => 1 - (a ^ b) },
+  { id: "nor", w: 1, name: "都白才黑", f: (a, b) => 1 - (a | b) },
+  { id: "sub", w: 1, name: "第一幅去掉第二幅的黑格", f: (a, b) => a & (1 - b) },
+];
+const CN = (v) => (v ? "黑" : "白");
+function styTable(pairs) {               // pairs: [[a,b,c]…]，一致就返回 {"00":c…}，矛盾返回 null
+  const t = {};
+  for (const [a, b, c] of pairs) { const k = `${a}${b}`; if (k in t && t[k] !== c) return null; t[k] = c; }
+  return t;
+}
+function genSty(seed) {
+  const R = rng(seed);
+  const pickRule = () => { const tot = STY.reduce((x, r) => x + r.w, 0); let v = R() * tot; for (const r of STY) { v -= r.w; if (v < 0) return r; } return STY[0]; };
+  for (let tries = 0; tries < 500; tries++) {
+    const n = R.pick([3, 3, 4]), fmt = R.pick(["two", "nine", "nine"]), dir = fmt === "nine" && R() < 0.3 ? "col" : "row";
+    const rule = pickRule();
+    const rnd = () => Array.from({ length: n }, () => Array.from({ length: n }, () => (R() < 0.5 ? 1 : 0)));
+    const op = (A, B) => A.map((row, i) => row.map((v, j) => rule.f(v, B[i][j])));
+    const dens = (g) => g.flat().reduce((x, v) => x + v, 0) / (n * n);
+    // M[r][c]：九宫格第 r 行第 c 幅（两组图只用第0、1行，各3幅）
+    const rows = fmt === "two" ? 2 : 3, M = [];
+    for (let r = 0; r < rows; r++) M.push([rnd(), rnd(), null]);
+    if (dir === "row") for (let r = 0; r < rows; r++) M[r][2] = op(M[r][0], M[r][1]);
+    else { for (let c = 0; c < 3; c++) { if (c === 2) { M[0][2] = rnd(); M[1][2] = rnd(); } M[2][c] = op(M[0][c], M[1][c]); } }
+    const ans = dir === "row" ? M[rows - 1][2] : M[2][2];
+    const all = M.flat();
+    if (all.some((g) => dens(g) < 0.2 || dens(g) > 0.8)) continue;
+    // 完整组里的组合
+    const pairs = [];
+    if (dir === "row") { for (let r = 0; r < rows - 1; r++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) pairs.push([M[r][0][i][j], M[r][1][i][j], M[r][2][i][j]]); }
+    else { for (let c = 0; c < 2; c++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) pairs.push([M[0][c][i][j], M[1][c][i][j], M[2][c][i][j]]); }
+    const tb = styTable(pairs);
+    if (!tb || Object.keys(tb).length < 4) continue;                     // 四种组合都要出现，规则才唯一
+    // 换个方向也说得通的，换一道
+    if (fmt === "nine") {
+      const alt = [];
+      if (dir === "row") { for (let c = 0; c < 2; c++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) alt.push([M[0][c][i][j], M[1][c][i][j], M[2][c][i][j]]); }
+      else { for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) alt.push([M[r][0][i][j], M[r][1][i][j], M[r][2] ? M[r][2][i][j] : 0]); }
+      if (styTable(alt)) continue;
+    }
+    // 选项：正确图＋用错规则的图＋改一两格的图
+    const key = (g) => g.flat().join("");
+    const [Q1, Q2] = dir === "row" ? [M[rows - 1][0], M[rows - 1][1]] : [M[0][2], M[1][2]];
+    const cand = [];
+    for (const r2 of R.shuffle(STY)) if (r2.id !== rule.id) { const g = Q1.map((row, i) => row.map((v, j) => r2.f(v, Q2[i][j]))); cand.push({ g, why: `用的是“${r2.name}”` }); }
+    const flip = (g, k) => { const h2 = g.map((row) => row.slice()); const idx = R.shuffle(Array.from({ length: n * n }, (_, q) => q)).slice(0, k); for (const q of idx) h2[Math.floor(q / n)][q % n] ^= 1; return h2; };
+    const opts = [{ g: ans, why: "" }];
+    const pool = [cand[0], { g: flip(ans, 1), why: "" }, cand[1], { g: flip(ans, 2), why: "" }, cand[2], { g: flip(ans, 1), why: "" }];
+    for (const c of pool) { if (opts.length >= 4) break; if (!c || opts.some((o) => key(o.g) === key(c.g)) || dens(c.g) === 0 || dens(c.g) === 1) continue; opts.push(c); }
+    if (opts.length < 4) continue;
+    const order = R.shuffle([0, 1, 2, 3]), O = order.map((k) => opts[k]), answer = LET[order.indexOf(0)];
+    const diffSay = (g) => { const d = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (g[i][j] !== ans[i][j]) d.push(`第${i + 1}行第${j + 1}格应为${CN(ans[i][j])}`); return d.slice(0, 2).join("、"); };
+    const optSay = O.map((o, k) => (k === order.indexOf(0) ? null : `${LET[k]}项${o.why ? o.why + "，" : ""}${diffSay(o.g)}`)).filter(Boolean).join("；");
+    const tableSay = ["11", "10", "01", "00"].map((k) => `${CN(+k[0])}＋${CN(+k[1])}＝${CN(tb[k])}`).join("，");
+    const where = fmt === "two" ? "第一组三幅图" : dir === "row" ? "第一行" : "第一列";
+    const verify = fmt === "two" ? "" : dir === "row" ? "第二行照样成立。" : "第二列照样成立。";
+    const colNote = dir === "col" ? "先按行看，第一行前两幅叠起来得不到第三幅（逐格一对就有矛盾）；换成按列看（上＋中＝下）。" : "";
+    const nBlack = ans.flat().reduce((x, v) => x + v, 0);
+    return { k: "sty", s: seed, v: GEN_VER, type: "图推", sub: "样式运算", tag: rule.name + (dir === "col" ? "（按列）" : ""),
+      fig: { n, fmt, dir, M: M.map((row) => row.map((g) => g)), opts: O.map((o) => o.g) },
+      stem: fmt === "two" ? "左边一组三幅图有一个规律，右边一组照同样的规律。从四个选项中选出最合适的一个填入问号处：" : "从四个选项中选出最合适的一个填入问号处，使九宫格呈现一定的规律性：",
+      opts: LET.slice(), answer,
+      exp: { 题眼: "每幅图都是同样的方格，轮廓完全相同，只有黑白不同，黑格个数又没有规律，提示样式运算：把前两幅同一位置的格子叠起来，看第三幅这一格变成什么颜色。",
+        推导: `${colNote}${where}逐格对照：${tableSay}，即${rule.name}。${verify}\n问号处按同样的规则逐格算：${dir === "row" ? (fmt === "two" ? "右边一组前两幅" : "第三行前两幅") : "第三列上、中两幅"}叠起来，得到${nBlack}个黑格的图，${answer}项符合。${optSay}。`,
+        易错: rule.id === "xor" ? "去同存异是“相同的消去”：黑＋黑也变白，别当成叠加；白＋白始终是白。" : rule.id === "or" ? "叠加时只要有一幅是黑就是黑，黑＋黑仍是黑，别当成去同存异把它消掉。" : rule.id === "and" ? "求同只留两幅都黑的格子，黑＋白要变白；第三幅明显比前两幅都少黑格，就先试求同、去同存异。" : rule.id === "xnor" ? "白＋白也会变黑，只盯黑格会看漏；四种组合（黑黑、黑白、白黑、白白）要逐一核对。" : rule.id === "nor" ? "黑格出现在前两幅都没涂的位置，是“都白才黑”；四种组合逐一核对，别只看黑格。" : "这条规则分前后：第一幅的黑格去掉第二幅也黑的部分，顺序换了答案就变，所以要分清哪幅在前。" } };
+  }
+  return null;
+}
+const GENS = { rec: genRec, tab: genTab, pts: (s) => genPts(s, "all"), ptscl: (s) => genPts(s, "cl"), ptsT: (s) => genPts(s, "T"), ptsX: (s) => genPts(s, "X"), ptsIn: (s) => genPts(s, "in"), ptsFr: (s) => genPts(s, "fr"), grid: genGrid, frac: genFrac, sty: genSty };
 // 自编图形的 SVG（页面里同一份代码）
 function svgPts(fig, showPts) {
   const sw = 1.6;
@@ -884,10 +974,10 @@ function svgPts(fig, showPts) {
   }
   return out + `</svg>`;
 }
-function svgGrid(g, cell) {
+function svgGrid(g, cell, fill) {
   const R = g.length, C = g[0].length, W = C * cell + 2, H = R * cell + 2;
   let out = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="gridfig" role="img" aria-label="方格">`;
-  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) out += `<rect x="${1 + j * cell}" y="${1 + i * cell}" width="${cell}" height="${cell}" fill="${g[i][j] ? "#9a9a9a" : "#fff"}" stroke="#222" stroke-width="1.5"/>`;
+  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) out += `<rect x="${1 + j * cell}" y="${1 + i * cell}" width="${cell}" height="${cell}" fill="${g[i][j] ? (fill || "#9a9a9a") : "#fff"}" stroke="#222" stroke-width="1.5"/>`;
   return out + `</svg>`;
 }
 function svgCircles(list) {        // 四格圆：每个圆按 左上、右上、左下、右下 四个数
@@ -1124,7 +1214,7 @@ function wrongList(filter) {
 }
 
 // ---------- 路由与外框 ----------
-const ROUTES = ["home", "fig", "num", "data", "wrong", "stats", "learn"];
+const ROUTES = ["home", "fig", "num", "data", "wrong", "stats", "learn", "three"];
 function current() { const h0 = location.hash.replace("#", ""); return ROUTES.includes(h0) ? h0 : "home"; }
 function updateTabs() {
   const r = S.run ? "" : current();
@@ -1139,7 +1229,7 @@ function route(keep) {
   shownDay = dayStr(); renderCountdown(); updateTabs();
   if (S.run) { renderRun(); return; }
   const y = window.scrollY;
-  const view = { home: viewHome, fig: viewModule.bind(null, "图推"), num: viewModule.bind(null, "数推"), data: viewModule.bind(null, "资料"), wrong: viewWrong, stats: viewStats, learn: viewLearn }[current()];
+  const view = { home: viewHome, fig: viewModule.bind(null, "图推"), num: viewModule.bind(null, "数推"), data: viewModule.bind(null, "资料"), wrong: viewWrong, stats: viewStats, learn: viewLearn, three: viewThree }[current()];
   $("#main").replaceChildren(...[].concat(view()));
   window.scrollTo(0, keep === true ? y : 0);
 }
@@ -1182,7 +1272,8 @@ const GEN_ROWS = {
   "图推": [{ k: "ptsT", title: "数交点①认点：只数T形点（自编）", desc: "一条线的线头落在另一条线的中间" }, { k: "ptsX", title: "数交点②认点：只数十字交叉点（自编）", desc: "两条线互相穿过" },
     { k: "pts", title: "数交点③全部交点（自编）", desc: "拐角、T形、十字都算；答完按种类上色，对着数一遍" }, { k: "ptsFr", title: "数交点④分区域：只数外框上的交点（自编）", desc: "外框的拐角，加上别的线碰到、穿过外框的点" },
     { k: "ptsIn", title: "数交点⑤分区域：只数框内的交点（自编）", desc: "外框上的点都不算" }, { k: "ptscl", title: "数交点⑥曲直交点（自编）", desc: "只数直线与圆的交点" },
-    { k: "grid", title: "灰格分区计数（自编）", desc: "两组方格图，按行、按列、按整体数灰格找规律" }],
+    { k: "grid", title: "灰格分区计数（自编）", desc: "两组方格图，按行、按列、按整体数灰格找规律" },
+    { k: "sty", title: "三幅关系：样式运算（自编）", desc: "两组图、九宫格：叠加、去同存异、求同、黑白运算，少数要按列看" }],
   "数推": [{ k: "rec", title: "三项速练·递推（自编）", desc: "每一项由前两项（或前三项）算出" }, { k: "tab", title: "三项速练·数表（自编）", desc: "每行三个数，找行内运算" }, { k: "mix", title: "三项速练·混合（自编）", desc: "递推、数表各一半，打乱" }, { k: "frac", title: "分数速练（自编）", desc: "分数数列：反约分、分子分母分开看、首尾相连、作商" }],
   "资料": [],
 };
@@ -1192,7 +1283,7 @@ function viewModule(mod) {
   const box = h("section", { class: "panel" }, h("h2", { text: S.data.modules[mod].title }), h("p", { class: "sub", text: S.data.modules[mod].intro }));
   const cardEls = h("div", { class: "sets", style: "margin-top:12px" }, ...cards.map((c) => methodCard(c)));
   const real = h("section", { class: "panel" }, h("h2", { text: "真题" }), h("p", { class: "sub", text: "按规律分组。做过的题标“做过”，放在每组后面。" }), h("div", { class: "sets", style: "margin-top:10px" }, ...sets.map(setRow)));
-  if (mod === "图推" && S.data.learn) box.append(h("div", { class: "row", style: "margin-top:10px" }, h("a", { class: "btn primary", href: "#learn" }, "数交点图解（先看这个）"), h("span", { class: "note", text: "四种交点、四步数法、七种考法，例题一步步演示" })));
+  if (mod === "图推" && S.data.learn) box.append(h("div", { class: "row", style: "margin-top:10px;flex-wrap:wrap;gap:8px" }, h("a", { class: "btn primary", href: "#learn" }, "数交点图解"), h("a", { class: "btn primary", href: "#three" }, "三幅图的关系图解（两组图、九宫格）")));
   const out = [box, cardEls, real];
   if (GEN_ROWS[mod].length) out.push(h("section", { class: "panel" }, h("h2", { text: "自编速练" }), h("p", { class: "sub", text: "程序按规律现出题，题量不限，不是真题；答错的自动进错题本，可以原样重做。" }),
     h("div", { class: "row", style: "margin-top:8px" }, h("label", { class: "note", for: "batchSel" }, "每次题数"), batchSelect()),
@@ -1280,6 +1371,66 @@ function viewLearn() {
   const go = h("section", { class: "panel" }, h("h2", { text: "看完去练" }), h("p", { class: "sub", text: "按顺序各做10题；①②做到九成再往后。" }),
     h("div", { class: "row", style: "margin-top:10px;flex-wrap:wrap;gap:8px" }, ...GEN_ROWS["图推"].filter((g) => g.k.startsWith("pts")).map((g) => h("button", { class: "btn", onclick: () => startRun(newIds(g.k, 10), g.title) }, g.title.replace("（自编）", "")))));
   return [head, kinds, demo, forms, exs, go];
+}
+// ---------- 三幅图的关系：两组图、九宫格图解 ----------
+function tBox(inner, w = 60, h2 = 60) { return `<svg viewBox="0 0 ${w} ${h2}" role="img"><rect x="1" y="1" width="${w - 2}" height="${h2 - 2}" fill="#fff" stroke="#1d1d1d" stroke-width="1.4"/>${inner}</svg>`; }
+const tDots = (k) => tBox(Array.from({ length: k }, (_, i) => `<circle cx="${12 + (i % 3) * 18}" cy="${16 + Math.floor(i / 3) * 18}" r="5" fill="#1d1d1d"/>`).join(""));
+const tQ = () => tBox(`<text x="30" y="40" text-anchor="middle" font-size="30" font-family="serif" fill="#1d1d1d">?</text>`);
+const tNum = (t) => tBox(`<text x="30" y="38" text-anchor="middle" font-size="16" font-family="sans-serif" fill="#56645f">${t}</text>`);
+const tShape = (pts) => tBox(`<polygon points="${pts}" fill="none" stroke="#1d1d1d" stroke-width="1.6"/><line x1="30" y1="6" x2="30" y2="54" stroke="#d23c2a" stroke-width="0.8" stroke-dasharray="2 2"/>`);
+const tMove = (pos) => tBox(Array.from({ length: 9 }, (_, i) => `<rect x="${6 + (i % 3) * 16}" y="${6 + Math.floor(i / 3) * 16}" width="16" height="16" fill="${i === pos ? "#1d1d1d" : "#fff"}" stroke="#1d1d1d" stroke-width="1"/>`).join(""));
+const tG = (g) => { const n = g.length, c = 48 / n; return tBox(g.flatMap((row, i) => row.map((v, j) => `<rect x="${6 + j * c}" y="${6 + i * c}" width="${c}" height="${c}" fill="${v ? "#1d1d1d" : "#fff"}" stroke="#1d1d1d" stroke-width="1"/>`)).join("")); };
+function tRow(svgs, caps, cls) { return h("div", { class: "trow" + (cls ? " " + cls : "") }, ...svgs.map((sv, i) => h("figure", null, h("div", { class: "tfig", html: sv }), caps ? h("figcaption", { text: caps[i] || "" }) : null))); }
+function viewThree() {
+  const A = [[1, 0, 1], [0, 1, 0], [1, 1, 0]], B = [[1, 1, 0], [0, 1, 1], [0, 1, 0]];
+  const op = (f) => A.map((r, i) => r.map((v, j) => f(v, B[i][j])));
+  const RULES = [
+    ["叠加", (a, b) => a | b, "黑＋黑＝黑，黑＋白＝黑，白＋黑＝黑，白＋白＝白", "有一幅是黑就是黑。第三幅比前两幅都“多”。"],
+    ["去同存异（求异）", (a, b) => a ^ b, "黑＋黑＝白，黑＋白＝黑，白＋黑＝黑，白＋白＝白", "相同的消去，不同的留下。最常考。"],
+    ["求同（去异存同）", (a, b) => a & b, "黑＋黑＝黑，其余都是白", "两幅都黑才留下。第三幅比前两幅都“少”。"],
+    ["同则黑、异则白", (a, b) => 1 - (a ^ b), "黑＋黑＝黑，白＋白＝黑，黑＋白＝白，白＋黑＝白", "白＋白也变黑，只盯黑格会看漏。"],
+    ["都白才黑", (a, b) => 1 - (a | b), "白＋白＝黑，其余都是白", "黑格出现在前两幅都没涂的地方。"],
+  ];
+  const head = h("section", { class: "panel" }, h("h2", { text: "三幅图的关系：两组图、九宫格图解" }),
+    h("p", { class: "sub", text: "和数表一个道理：数表每行三个数之间有关系，图推每组（每行）三幅图之间有关系。先认格式，再在第一组（第一行）找关系，用第二组（第二行）验证，最后推问号。" }),
+    h("div", { class: "row", style: "margin-top:10px" }, h("a", { class: "btn ghost", href: "#fig" }, "← 回图推")));
+  const fmts = h("section", { class: "panel" }, h("h2", { text: "一、三种格式" }),
+    h("div", { class: "lform" }, h("h4", { text: "一组图：一排五六幅" }), tRow([tNum("1"), tNum("2"), tNum("3"), tNum("4"), tNum("5"), tQ()], null, "sm"), h("p", { text: "看相邻两幅怎么变：个数依次加1、黑块每次走一格……相当于数列。" })),
+    h("div", { class: "lform" }, h("h4", { text: "两组图：三幅一组，共两组" }), h("div", { class: "tgroups" }, h("div", { class: "tgrp" }, h("span", { class: "tg-l", text: "第一组" }), tRow([tNum("图1"), tNum("图2"), tNum("图3")], null, "sm")), h("div", { class: "tgrp" }, h("span", { class: "tg-l", text: "第二组" }), tRow([tNum("图4"), tNum("图5"), tQ()], null, "sm"))), h("p", { text: "第一组三幅给出规律，第二组前两幅加问号照着用。相当于两行的数表。截图里那道切点题就是这种。" })),
+    h("div", { class: "lform" }, h("h4", { text: "九宫格：三行三列" }), h("div", { class: "tnine" }, tRow([tNum("1"), tNum("2"), tNum("3")]), tRow([tNum("4"), tNum("5"), tNum("6")]), tRow([tNum("7"), tNum("8"), tQ()])), h("p", { text: "先横着看每行三幅（像三行的数表）；横着不通再竖着看；少数要看对角线或“S形”走向。" })));
+  const rels = h("section", { class: "panel" }, h("h2", { text: "二、三幅图之间的五种关系（和数表对着看）" }),
+    h("div", { class: "lform" }, h("h4", { text: "① 三幅同量" }), tRow([tDots(3), tDots(3), tDots(3)], ["3个", "3个", "3个"]), h("p", { text: "每幅图的某个量一样多：都是3个点、都是7个交点、都是2个封闭区域。数表里就是“每行三个数相等”或“每行和相等”。" })),
+    h("div", { class: "lform" }, h("h4", { text: "② 依次递变" }), tRow([tDots(1), tDots(2), tDots(3)], ["1个", "2个", "3个"]), h("p", { text: "某个量依次加1（或加2、减1）。数表里就是“每行成等差”。两组图常见：第一组0、1、2，第二组2、3、4——量和变化方式一样，起点可以不同。" })),
+    h("div", { class: "lform" }, h("h4", { text: "③ 运算：第三幅由前两幅算出" }), tRow([tG(A), tG(B), tG(op((a, b) => a ^ b))], ["图1", "图2", "图3＝去同存异"]), h("p", { text: "样式运算：把前两幅同一位置叠起来，看第三幅变成什么（叠加、去同存异、求同、黑白运算，见第五节）。也可能是数量运算：第三幅的面数＝前两幅之和。数表里就是“c＝a＋b”。" })),
+    h("div", { class: "lform" }, h("h4", { text: "④ 同属性" }), tRow([tShape("30,8 52,50 8,50"), tShape("30,6 50,22 42,52 18,52 10,22"), tShape("12,12 48,12 48,48 12,48")], ["轴对称", "轴对称", "轴对称"]), h("p", { text: "三幅都满足同一个性质：都轴对称、都中心对称、都曲直混合、都是封闭图形、都能一笔画。数表里就像“每行都是质数”。" })),
+    h("div", { class: "lform" }, h("h4", { text: "⑤ 按同样的方式变" }), tRow([tMove(0), tMove(1), tMove(2)], ["", "走1格", "再走1格"]), h("p", { text: "第一幅到第二幅、第二幅到第三幅按同一方式变：黑块每次走一格、图形每次转90°。数表里就像“每行公差相同”。" })));
+  const pairs = h("section", { class: "panel" }, h("h2", { text: "三、两组之间怎么对应" }),
+    h("ul", { class: "tlist" }, h("li", { text: "同一个量、同一个数：两组都是每幅3个交点。" }), h("li", { text: "同一个量、起点不同：第一组切点0、1、2，第二组2、3、4（截图这题）。" }), h("li", { text: "同一种运算：第一组图1∘图2＝图3，第二组图4∘图5＝问号。" }), h("li", { text: "第二组前两幅一定要验证：验证不过，就换一个量、换一种关系，不要硬套。" })));
+  const steps = h("section", { class: "panel" }, h("h2", { text: "四、解题四步" }),
+    h("ol", { class: "tlist" },
+      h("li", null, h("b", { text: "看元素组成，定先试哪类：" }), "组成相同（同样几个图形、黑块）→ 先看位置；轮廓相同、只有黑白不同 → 黑白运算；部分线条重合 → 去同存异、求同；组成各不相同 → 先看属性（对称、曲直、封闭），再数（点、线、面、笔画、交点、切点）。"),
+      h("li", null, h("b", { text: "在第一组（第一行）找关系：" }), "按上面五种关系逐一试。"),
+      h("li", null, h("b", { text: "用第二组（第二行）验证：" }), "量和关系要一样，数值起点可以不同。"),
+      h("li", null, h("b", { text: "推问号、排除选项：" }), "先排除最明显不符的，剩下的逐格、逐个核对。")));
+  const sty = h("section", { class: "panel" }, h("h2", { text: "五、样式运算详解（最常考的“三幅关系”）" }),
+    h("p", { class: "sub", text: "广东卷近几年几乎每年都考：2025年第47题求同、2024年第46题求异、2022年两卷各1道、2021年乡镇卷第47题去同存异。下面用同一组图1、图2演示五种规则。" }),
+    ...RULES.map(([name, f, tb, tip]) => h("div", { class: "lform" }, h("h4", { text: name }), tRow([tG(A), tG(B), tG(op(f))], ["图1", "图2", "图3"]), h("p", null, h("b", { text: tb }), "。" + tip))),
+    h("div", { class: "lform" }, h("h4", { text: "怎么找出是哪条规则" }), h("ol", { class: "tlist" },
+      h("li", { text: "拿第一行（第一组）逐格对照，把四种组合各变成什么颜色写下来：黑＋黑、黑＋白、白＋黑、白＋白。" }),
+      h("li", { text: "四种组合都写全了，规则就定了；第一行缺哪种，就到第二行补，并用第二行验证。" }),
+      h("li", { text: "横着不成立就竖着看（上＋中＝下）。" }),
+      h("li", { text: "有时要先把一幅图旋转90°或翻转，再运算（广东2025年第48题就是先转再组合）。" }))));
+  const exIds = [["SZ2023-030", "例1 两组图·数量：切点0、1、2／2、3、？（截图这题）"], ["GD2022-XJ-Q046", "例2 九宫格·样式运算（2022年广东县级卷第46题）"], ["GD2025-Q048", "例3 两组图·先旋转再组合（2025年广东卷第48题）"], ["GD2021-XZ-Q047", "例4 两组图·去同存异（2021年广东乡镇卷第47题）"]];
+  const exs = h("section", { class: "panel" }, h("h2", { text: "六、真题演示" }), h("p", { class: "sub", text: "先自己按四步做，再点开看解析。" }));
+  for (const [id, title] of exIds) {
+    const q = getQ(id); if (!q) continue;
+    const ex = h("div", { class: "reveal", hidden: true }, ...["题眼", "推导", "易错"].filter((k) => q.exp[k]).map((k) => blk(k === "推导" ? "good" : k === "易错" ? "trap" : "", k, q.exp[k])));
+    exs.append(h("div", { class: "lform" }, h("h4", { text: title }), h("div", { class: "figbox" }, h("img", { src: q.fig, alt: title, style: "width:100%;height:auto;display:block" })),
+      h("div", { class: "lsteps" }, h("button", { class: "btn primary", onclick: (e) => { ex.hidden = !ex.hidden; e.target.textContent = ex.hidden ? `看答案（${q.answer}）和解析` : "收起解析"; } }, `看答案（${q.answer}）和解析`), h("button", { class: "btn", onclick: () => startRun([id], title) }, "当作新题做一遍")), ex));
+  }
+  const go = h("section", { class: "panel" }, h("h2", { text: "看完去练" }), h("p", { class: "sub", text: "自编的样式运算题量不限，先做到九成；再做真题组“三幅关系：样式运算”。两组图里的数量题，可以练“灰格分区计数（自编）”和数交点③的真题。" }),
+    h("div", { class: "row", style: "margin-top:10px;flex-wrap:wrap;gap:8px" }, h("button", { class: "btn primary", onclick: () => startRun(newIds("sty", 10), "三幅关系：样式运算（自编）") }, "样式运算（自编）10题"), S.data.sets.some((x) => x.id === "fig-sty") ? h("button", { class: "btn", onclick: () => startSet("fig-sty") }, "真题：三幅关系·样式运算") : null, h("button", { class: "btn", onclick: () => startRun(newIds("grid", 10), "灰格分区计数（自编）") }, "两组图·灰格计数（自编）")));
+  return [head, fmts, rels, pairs, steps, sty, exs, go];
 }
 function viewHome() {
   const today = dayStr(), D = sumCnt("d"), td = D[today] || [0, 0];
@@ -1382,6 +1533,11 @@ function figureEl(q, showAns) {
   }
   return box;
 }
+function styFig(q) {           // 样式运算：两组图（3＋2＋？）或九宫格（3×3，右下角问号）
+  const F = q.fig, cell = F.n === 3 ? 18 : 14, g = (x) => h("span", { html: svgGrid(x, cell, "#1d1d1d") }), qm = () => h("span", { class: "qm", text: "？" });
+  if (F.fmt === "two") return h("div", { class: "figbox grids" }, h("div", { class: "grp" }, g(F.M[0][0]), g(F.M[0][1]), g(F.M[0][2])), h("div", { class: "grp" }, g(F.M[1][0]), g(F.M[1][1]), qm()));
+  return h("div", { class: "figbox nine" }, ...F.M.flatMap((row, r) => row.map((x, c) => (r === 2 && c === 2 ? qm() : g(x)))));
+}
 function gridFig(q) {
   const cell = 22, F = q.fig;
   const s = F.stem.map((g) => h("span", { html: svgGrid(g, cell) }));
@@ -1413,6 +1569,7 @@ function renderRun() {
     rec && rec.wd ? h("span", { class: "pill bad", text: "错过" }) : null));
   if (q.material) card.append(materialEl(q.material));
   if (q.k === "grid") { card.append(h("p", { class: "stem", text: q.stem }), gridFig(q)); }
+  else if (q.k === "sty") { card.append(h("p", { class: "stem", text: q.stem }), styFig(q)); }
   else {
     if (q.stem) card.append((q.seq || q.k === "rec" || q.k === "frac") ? h("p", { class: "stem seq" }, ...mathNodes(q.stem)) : h("p", { class: "stem", text: q.stem }));
     if (q.circles) card.append(h("div", { class: "figbox circles", html: svgCircles(q.circles) }));
@@ -1424,7 +1581,7 @@ function renderRun() {
   window.scrollTo(0, 0);
 }
 function answerArea(q) {
-  if (q.k === "grid") return h("div", { class: "gridopts" }, ...q.fig.opts.map((g, i) => h("button", { class: "gopt", "data-v": LET[i], onclick: () => choose(q, LET[i]) }, h("span", { html: svgGrid(g, 20) }), h("b", { text: LET[i] }))));
+  if (q.k === "grid" || q.k === "sty") return h("div", { class: "gridopts" }, ...q.fig.opts.map((g, i) => h("button", { class: "gopt", "data-v": LET[i], onclick: () => choose(q, LET[i]) }, h("span", { html: svgGrid(g, q.k === "sty" ? (q.fig.n === 3 ? 18 : 14) : 20, q.k === "sty" ? "#1d1d1d" : undefined) }), h("b", { text: LET[i] }))));
   const list = optList(q);
   const inFig = q.optsInFig || list.every(([, t]) => !t);
   const numeric = !inFig && list.every(([, t]) => String(t).length <= 8);
@@ -1443,7 +1600,7 @@ function choose(q, L) {
   }
   if (q.k && q.k.startsWith("pts")) { const old = $("#qcard .figbox"); const marks = old ? old.querySelectorAll(".dot").length : 0; if (old) old.replaceWith(figureEl(q, true)); const mt = $("#qcard .marktools"); if (mt) mt.replaceChildren(h("span", { text: (marks ? `你在图上点了${marks}个；` : "") + `大点是这次要数的${q.tag}，小圆圈是不数的交点。颜色：红＝十字交叉点，蓝＝T形点，绿＝拐角，紫＝几条线交于一点` + (q.k === "ptscl" ? "，橙＝曲直交点" : "") + "。" })); }
   const ans = optList(q).find(([x]) => x === q.answer);
-  const ansText = q.k === "grid" || q.optsInFig || !ans[1] ? q.answer : `${q.answer}（${ans[1]}）`;
+  const ansText = q.k === "grid" || q.k === "sty" || q.optsInFig || !ans[1] ? q.answer : `${q.answer}（${ans[1]}）`;
   const e = q.exp || {};
   const blocks = [e.题眼 ? blk("", "题眼", e.题眼) : null, e.推导 ? blk("good", "推导", e.推导) : null, e.易错 ? blk("trap", "易错", e.易错) : null];
   $("#afterArea").replaceChildren(h("div", { class: "verdict " + (ok ? "ok" : "bad") }, ok ? "答对了" : "答错了", h("span", { text: `答案：${ansText}` + (ok ? "" : `；你选了：${L}`) })),

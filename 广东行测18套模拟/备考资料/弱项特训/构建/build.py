@@ -191,6 +191,38 @@ for qid, set_, tag, kind, where in [
     else: kw["srcNote"] = f"这道题也编在{where}，做那套卷子时会再见到。"
     add(**kw)
 
+# ---------- 图推·三幅关系：样式运算（2026-11-30 用户：两组图、九宫格三幅关系不懂，系统练） ----------
+STY_SRC = {"JS2020-089": ("2020年江苏A类第89题", None), "ZJ2020-047": ("2020年浙江B卷第47题", None), "ZJ2021-080": ("2021年浙江A类第80题", None),
+           "GK2017D-75": ("2017年国考地市级第75题（副省级第79题）", None), "ZJ2023-074": ("2023年浙江A类第74题", "平面图推200题第128题"),
+           "ZJ2025-074": ("2025年浙江A类第74题", "平面图推200题第30题"), "GD2024-Q046": ("2024年广东卷第46题", "平面图推200题第55题"),
+           "GD2025-Q047": ("2025年广东卷第47题", "平面图推200题第10题"), "GD2025-Q048": ("2025年广东卷第48题", "平面图推200题第11题"),
+           "GD2022-XJ-Q046": ("2022年广东县级卷第46题", "平面图推200题第156题"), "GD2022-XZ-Q054": ("2022年广东乡镇卷第54题", "平面图推200题第153题"),
+           "GD2021-XZ-Q047": ("2021年广东乡镇卷第47题", "平面图推200题第198题"), "GD2023-XJ-Q047": ("2023年广东县级卷第47题", "平面图推200题第103题")}
+STY_STEM = {"JS2020-089": "请从所给的四个选项中，选出最恰当的一项填入问号处，使之呈现一定的规律性。", "ZJ2023-074": "从所给的四个选项中选择最合适的一个填入问号处，使之呈现一定的规律性："}
+stp = SP / "drill/sty_real/items.json"
+if stp.exists():
+    for it in json.load(open(stp, encoding="utf8")):
+        if not it.get("answer_ok", True) or it["id"] not in STY_SRC: continue
+        src, rv = STY_SRC[it["id"]]
+        stem = STY_STEM.get(it["id"], "从所给的四个选项中，选择最合适的一个填入问号处，使之呈现一定的规律性：")
+        if it["id"].startswith("GD"):
+            r, base = gd_rec(it["id"]); stem = r["stem"] if r.get("stem") and "见题图" not in r["stem"] else stem
+        kw = dict(id=it["id"], set="fig-sty", module="图推", sub="样式运算", tag=it["tag"], src=src, stem=stem, fig=fig(it["image"], it["id"]), optsInFig=True,
+                  answer=it["answer"], exp=it["exp"], o=20 if not rv else 30, fmt=it.get("format"))
+        if rv: kw["review"] = rv
+        add(**kw)
+for qid, tag, src, kind, where in [("GD2017-Q034", "黑白叠加（前两幅叠成第三幅）", "2017年广东卷第34题", "also", "S04第48题"),
+                                    ("GD2013-3-Q069", "黑白运算（黑点、白圈逐格相加）", "2013年广东三卷第69题", "review", "专项第2天"),
+                                    ("GD2015-XJ-Q036", "叠加去同存异（相减）", "2015年广东县级卷第36题", "review", "专项第2天"),
+                                    ("GD2019-XZ-Q028", "阴影叠加", "2019年广东乡镇卷第28题", "review", "专项第2天")]:
+    r, base = gd_rec(qid); e, x = zx_exp(qid)
+    stem = r["stem"] if r["stem"] and "见题图" not in r["stem"] else (x.get("stem_fill") or "从所给的四个选项中，选择最合适的一个填入问号处，使之呈现一定的规律性：")
+    kw = dict(id=qid, set="fig-sty", module="图推", sub="样式运算", tag=tag, src=src, stem=stem, fig=fig(base / r["figures"][0]["path"], qid), optsInFig=True,
+              answer=r["answer"]["values"][0][0], exp=e, o=25 if kind == "also" else 30)
+    if kind == "review": kw["review"] = where
+    else: kw["srcNote"] = f"这道题也编在{where}，加量套不做了，这里当新题。"
+    add(**kw)
+
 # ---------- 数推·三项关系 真题 ----------
 # GD2020-XZ-Q035 与M12第35题（2020年县级卷第30题）同题，用户要做完M系列，不放进特训
 
@@ -297,7 +329,7 @@ PTS_GROUP = {"JS2020-076": 1, "JS2022-078": 1, "GD2020-XJ-Q046": 1, "GD2020-XZ-Q
 for q in Q:
     if q["set"] == "fig-pts": q["set"] = f"fig-pts{PTS_GROUP[q['id']]}"
 # 组内排序：新题在前、复习题在后
-order = {"m10": 0, "fig-pts1": 1, "fig-pts2": 1.1, "fig-pts3": 1.2, "fig-grid": 2, "num-frac": 3, "num-rec": 4, "num-tab": 5, "num-adv": 6, "data-pct": 7}
+order = {"m10": 0, "fig-pts1": 1, "fig-pts2": 1.1, "fig-pts3": 1.2, "fig-grid": 2, "fig-sty": 2.5, "num-frac": 3, "num-rec": 4, "num-tab": 5, "num-adv": 6, "data-pct": 7}
 Q.sort(key=lambda q: (order[q["set"]], 1 if q.get("review") else 0, q.get("o", 20)))
 cfg = json.load(open(SP / "xc/config.json", encoding="utf8"))
 data = {**cfg, "questions": Q}
