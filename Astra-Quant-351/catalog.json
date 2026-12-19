@@ -1,0 +1,482 @@
+{
+  "title": "粉笔模考 · 数量关系",
+  "root": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/",
+  "questions": 351,
+  "lessons": [
+    {
+      "lesson": "L01",
+      "name": "2027 国考第9季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L01.md",
+      "boards": "boards/L01.pdf",
+      "remarks": "副省级15题。博主建议地市、执法卷考生先看前10题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L01.md"
+    },
+    {
+      "lesson": "L02",
+      "name": "2027 国考第10季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L02.md",
+      "boards": "boards/L02.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L02.md"
+    },
+    {
+      "lesson": "L03",
+      "name": "2026 省考终极",
+      "questions": 10,
+      "from_number": 61,
+      "to_number": 70,
+      "extra": false,
+      "lecture": "lessons/L03.md",
+      "boards": "boards/L03.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L03.md"
+    },
+    {
+      "lesson": "L04",
+      "name": "2026 省考第12季",
+      "questions": 10,
+      "from_number": 61,
+      "to_number": 70,
+      "extra": false,
+      "lecture": "lessons/L04.md",
+      "boards": "boards/L04.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L04.md"
+    },
+    {
+      "lesson": "L05",
+      "name": "2026 省考第8季",
+      "questions": 10,
+      "from_number": 61,
+      "to_number": 70,
+      "extra": false,
+      "lecture": "lessons/L05.md",
+      "boards": "boards/L05.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L05.md"
+    },
+    {
+      "lesson": "L06",
+      "name": "2026 省考第4季",
+      "questions": 10,
+      "from_number": 61,
+      "to_number": 70,
+      "extra": false,
+      "lecture": "lessons/L06.md",
+      "boards": "boards/L06.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L06.md"
+    },
+    {
+      "lesson": "L07",
+      "name": "2026 国考第41季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L07.md",
+      "boards": "boards/L07.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L07.md"
+    },
+    {
+      "lesson": "L08",
+      "name": "2026 国考终极",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L08.md",
+      "boards": "boards/L08.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L08.md"
+    },
+    {
+      "lesson": "L09",
+      "name": "2026 国考第43季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L09.md",
+      "boards": "boards/L09.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L09.md"
+    },
+    {
+      "lesson": "L10",
+      "name": "2026 国考第37季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L10.md",
+      "boards": "boards/L10.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L10.md"
+    },
+    {
+      "lesson": "L11",
+      "name": "2026 国考第40季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L11.md",
+      "boards": "boards/L11.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L11.md"
+    },
+    {
+      "lesson": "L12",
+      "name": "2026 国考第36季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L12.md",
+      "boards": "boards/L12.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L12.md"
+    },
+    {
+      "lesson": "L13",
+      "name": "2026 国考第35季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L13.md",
+      "boards": "boards/L13.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L13.md"
+    },
+    {
+      "lesson": "L14",
+      "name": "2026 国考第39季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L14.md",
+      "boards": "boards/L14.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L14.md"
+    },
+    {
+      "lesson": "L15",
+      "name": "2026 国考第34季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L15.md",
+      "boards": "boards/L15.pdf",
+      "remarks": "按视频实际讲到的题目收录。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L15.md"
+    },
+    {
+      "lesson": "L16",
+      "name": "2026 国考第32季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L16.md",
+      "boards": "boards/L16.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L16.md"
+    },
+    {
+      "lesson": "L17",
+      "name": "2026 国考第29季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L17.md",
+      "boards": "boards/L17.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L17.md"
+    },
+    {
+      "lesson": "L18",
+      "name": "2026 国考第28季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L18.md",
+      "boards": "boards/L18.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L18.md"
+    },
+    {
+      "lesson": "L19",
+      "name": "2026 国考第27季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L19.md",
+      "boards": "boards/L19.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L19.md"
+    },
+    {
+      "lesson": "L20",
+      "name": "2026 国考第33季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L20.md",
+      "boards": "boards/L20.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L20.md"
+    },
+    {
+      "lesson": "L21",
+      "name": "2026 国考第30季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L21.md",
+      "boards": "boards/L21.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L21.md"
+    },
+    {
+      "lesson": "L22",
+      "name": "2026 国考第25季",
+      "questions": 11,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": true,
+      "lecture": "lessons/L22.md",
+      "boards": "boards/L22.pdf",
+      "remarks": "十道模考题，卷末另有一道20秒数感附加题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L22.md"
+    },
+    {
+      "lesson": "L23",
+      "name": "2026 国考第26季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L23.md",
+      "boards": "boards/L23.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L23.md"
+    },
+    {
+      "lesson": "L24",
+      "name": "2026 国考第24季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L24.md",
+      "boards": "boards/L24.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L24.md"
+    },
+    {
+      "lesson": "L25",
+      "name": "2026 国考第19季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L25.md",
+      "boards": "boards/L25.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L25.md"
+    },
+    {
+      "lesson": "L26",
+      "name": "2026 国考第15季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L26.md",
+      "boards": "boards/L26.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L26.md"
+    },
+    {
+      "lesson": "L27",
+      "name": "2026 国考第17季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L27.md",
+      "boards": "boards/L27.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L27.md"
+    },
+    {
+      "lesson": "L28",
+      "name": "2026 国考第12季",
+      "questions": 15,
+      "from_number": 66,
+      "to_number": 80,
+      "extra": false,
+      "lecture": "lessons/L28.md",
+      "boards": "boards/L28.pdf",
+      "remarks": "本讲收录 15 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L28.md"
+    },
+    {
+      "lesson": "L29",
+      "name": "2025 省考第6季",
+      "questions": 10,
+      "from_number": 61,
+      "to_number": 70,
+      "extra": false,
+      "lecture": "lessons/L29.md",
+      "boards": "boards/L29.pdf",
+      "remarks": "本讲收录 10 道数量题。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L29.md"
+    },
+    {
+      "lesson": "L30",
+      "name": "2026 国考第11季",
+      "questions": 10,
+      "from_number": 66,
+      "to_number": 75,
+      "extra": false,
+      "lecture": "lessons/L30.md",
+      "boards": "boards/L30.pdf",
+      "remarks": "源文件题名为行政执法卷，视频画面标为地市级。本讲只整理数量部分。",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/lessons/L30.md"
+    }
+  ],
+  "by_topic": [
+    {
+      "topic": "比例与方程",
+      "questions": 36,
+      "file": "topics/T01.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T01.md"
+    },
+    {
+      "topic": "行程问题",
+      "questions": 34,
+      "file": "topics/T02.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T02.md"
+    },
+    {
+      "topic": "工程与效率",
+      "questions": 44,
+      "file": "topics/T03.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T03.md"
+    },
+    {
+      "topic": "经济利润",
+      "questions": 39,
+      "file": "topics/T04.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T04.md"
+    },
+    {
+      "topic": "概率问题",
+      "questions": 31,
+      "file": "topics/T05.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T05.md"
+    },
+    {
+      "topic": "最值与抽屉原理",
+      "questions": 24,
+      "file": "topics/T06.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T06.md"
+    },
+    {
+      "topic": "集合与容斥",
+      "questions": 17,
+      "file": "topics/T07.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T07.md"
+    },
+    {
+      "topic": "几何问题",
+      "questions": 35,
+      "file": "topics/T08.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T08.md"
+    },
+    {
+      "topic": "数列与规律",
+      "questions": 10,
+      "file": "topics/T09.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T09.md"
+    },
+    {
+      "topic": "浓度与混合",
+      "questions": 6,
+      "file": "topics/T10.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T10.md"
+    },
+    {
+      "topic": "排列组合与计数",
+      "questions": 30,
+      "file": "topics/T11.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T11.md"
+    },
+    {
+      "topic": "周期与时间",
+      "questions": 11,
+      "file": "topics/T12.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T12.md"
+    },
+    {
+      "topic": "年龄问题",
+      "questions": 12,
+      "file": "topics/T13.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T13.md"
+    },
+    {
+      "topic": "整除与数论",
+      "questions": 19,
+      "file": "topics/T14.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T14.md"
+    },
+    {
+      "topic": "平均数与加权",
+      "questions": 3,
+      "file": "topics/T15.md",
+      "raw_url": "https://raw.githubusercontent.com/dumarstoft-ship-it/xing-ce1/main/Astra-Quant-351/topics/T15.md"
+    }
+  ],
+  "with_notes": [
+    "Q01-072",
+    "Q01-079",
+    "Q02-071",
+    "Q04-066",
+    "Q13-074",
+    "Q14-073",
+    "Q16-067",
+    "Q19-073",
+    "Q20-069",
+    "Q21-076",
+    "Q22-X01",
+    "Q26-069",
+    "Q28-079",
+    "Q30-073"
+  ],
+  "fields": {
+    "number": "原题号，附加题为空",
+    "answer_letter": "有歧义或无选项时为 null",
+    "board_page": "分讲 PDF 中的页码，起始为 1",
+    "start": "原片内分:秒",
+    "figure": "独立题图路径。其余原题图收在分讲 PDF 中。"
+  }
+}
